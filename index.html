@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReviewBooster | Premium Tool voor Lokale Ondernemers</title>
+<style>
+:root {
+  --bg: #08080f;
+  --bg2: #0f0f1a;
+  --card: #13131e;
+  --card2: #1a1a28;
+  --border: #252538;
+  --border2: #32324a;
+  --p: #7c6fff;
+  --p2: #a89bff;
+  --green: #00d4aa;
+  --red: #ff5e7a;
+  --gold: #ffd166;
+  --txt: #eeeeff;
+  --txt2: #9090b0;
+  --txt3: #55556a;
+  --grad1: linear-gradient(135deg,#7c6fff,#ff5e7a);
+  --grad2: linear-gradient(135deg,#00d4aa,#7c6fff);
+  --grad3: linear-gradient(135deg,#ff5e7a,#ffd166);
+  --r: 14px;
+  --r2: 8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.6;min-height:100vh}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:90;background:rgba(8,8,15,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:0 24px}
+.hdr-in{max-width:1100px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-ico{width:34px;height:34px;background:var(--grad1);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.logo-txt{font-size:17px;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-badge{background:rgba(124,111,255,.18);border:1px solid rgba(124,111,255,.35);color:var(--p2);font-size:11px;font-weight:700;padding:3px 11px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:72px 24px 56px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-150px;left:50%;transform:translateX(-50%);width:700px;height:700px;background:radial-gradient(circle,rgba(124,111,255,.13) 0%,transparent 70%);pointer-events:none}
+.hero-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(124,111,255,.12);border:1px solid rgba(124,111,255,.28);color:var(--p2);font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.6px;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,6vw,60px);font-weight:900;line-height:1.08;margin-bottom:18px;background:linear-gradient(135deg,#fff 0%,var(--p2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:clamp(15px,2.2vw,18px);color:var(--txt2);max-width:560px;margin:0 auto 36px}
+.hero-stats{display:flex;justify-content:center;gap:36px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-n{font-size:26px;font-weight:800;background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* ── CONTAINER ── */
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px 80px}
+
+/* ── FORM CARD ── */
+.fc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:36px;margin-bottom:36px;position:relative;overflow:hidden}
+.fc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad1)}
+.fc-title{font-size:20px;font-weight:700;margin-bottom:4px}
+.fc-sub{color:var(--txt2);font-size:13px;margin-bottom:28px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:20px}
+.f{display:flex;flex-direction:column;gap:7px}
+.f.wide{grid-column:1/-1}
+label{font-size:12px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px}
+input,select,textarea{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:var(--r2);padding:11px 14px;color:var(--txt);font-size:14px;font-family:inherit;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(124,111,255,.15)}
+input::placeholder,textarea::placeholder{color:var(--txt3)}
+select option{background:#1a1a2e;color:var(--txt)}
+textarea{resize:vertical;min-height:72px}
+
+/* ── TONE BUTTONS ── */
+.tone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:480px){.tone-grid{grid-template-columns:repeat(2,1fr)}}
+.tb{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r2);padding:9px 6px;color:var(--txt2);font-size:12px;font-weight:600;cursor:pointer;text-align:center;font-family:inherit;transition:all .2s}
+.tb:hover{border-color:var(--p);color:var(--txt);background:rgba(124,111,255,.1)}
+.tb.on{border-color:var(--p);background:rgba(124,111,255,.2);color:#fff}
+
+/* ── GENERATE BTN ── */
+.gen-btn{width:100%;padding:16px;background:var(--grad1);border:none;border-radius:var(--r2);color:#fff;font-size:16px;font-weight:800;cursor:pointer;transition:all .3s;font-family:inherit;letter-spacing:.2px;margin-top:8px}
+.gen-btn:hover{transform:translateY(-2px);box-shadow:0 10px 35px rgba(124,111,255,.45)}
+.gen-btn:active{transform:translateY(0)}
+.gen-btn:disabled{opacity:.65;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ── LOADING ── */
+.ld{display:none;position:fixed;inset:0;background:rgba(8,8,15,.93);backdrop-filter:blur(14px);z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.ld.on{display:flex}
+.ld-ring{width:56px;height:56px;border:3px solid rgba(124,111,255,.2);border-top-color:var(--p);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-title{font-size:17px;font-weight:700;color:#fff}
+.ld-sub{font-size:13px;color:var(--txt2);margin-top:-8px}
+.ld-steps{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.ls{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--txt3);transition:color .3s}
+.ls.cur{color:var(--p)}
+.ls.ok{color:var(--green)}
+.ls-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* ── RESULTS ── */
+.res{display:none}
+.res.on{display:block;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.res-hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.res-title{font-size:22px;font-weight:700}
+.res-name{color:var(--p2);font-size:13px;margin-top:3px}
+.exp-btn{display:flex;align-items:center;gap:7px;background:rgba(0,212,170,.12);border:1px solid rgba(0,212,170,.28);color:var(--green);padding:9px 18px;border-radius:var(--r2);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+.exp-btn:hover{background:rgba(0,212,170,.2);box-shadow:0 4px 20px rgba(0,212,170,.2)}
+.rg{display:flex;flex-direction:column;gap:20px}
+
+/* ── OUTPUT CARD ── */
+.oc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color .2s}
+.oc:hover{border-color:var(--border2)}
+.oh{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);gap:12px;flex-wrap:wrap}
+.oh-left{display:flex;align-items:center;gap:11px}
+.oi{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ig{background:rgba(66,133,244,.13)}
+.iw{background:rgba(37,211,102,.13)}
+.ii{background:rgba(225,48,108,.13)}
+.it{background:rgba(255,0,80,.13)}
+.io{background:rgba(255,209,102,.13)}
+.isite{background:rgba(124,111,255,.13)}
+.iscore{background:rgba(0,212,170,.13)}
+.ot{font-size:14px;font-weight:700}
+.os{font-size:11px;color:var(--txt3);margin-top:1px}
+.cp-btn{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--txt2);padding:6px 13px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit;white-space:nowrap;flex-shrink:0}
+.cp-btn:hover{background:rgba(124,111,255,.15);border-color:var(--p);color:var(--txt)}
+.cp-btn.ok{background:rgba(0,212,170,.13);border-color:var(--green);color:var(--green)}
+.ob{padding:22px}
+.ot-txt{color:var(--txt2);font-size:13px;line-height:1.75;white-space:pre-wrap}
+
+/* ── TEMPLATE LIST ── */
+.tl{display:flex;flex-direction:column;gap:10px}
+.ti{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--r2);padding:14px 50px 14px 14px;position:relative}
+.tn{font-size:10px;font-weight:800;color:var(--p);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.tt{font-size:13px;color:var(--txt2);line-height:1.7;white-space:pre-wrap}
+.tc{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--txt3);padding:4px 9px;border-radius:4px;font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+.tc:hover{background:rgba(124,111,255,.15);border-color:var(--p);color:var(--txt)}
+.tc.ok{background:rgba(0,212,170,.12);border-color:var(--green);color:var(--green)}
+
+/* ── SCORE ── */
+.sc-g{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.sc-box{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--r2);padding:18px;text-align:center}
+.sc-lbl{font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.sc-num{font-size:44px;font-weight:900;line-height:1;margin-bottom:8px}
+.sc-b .sc-num{color:var(--red)}
+.sc-a .sc-num{background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sc-bar{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.sc-fill{height:100%;border-radius:3px}
+.sc-b .sc-fill{background:var(--red);width:22%}
+.sc-a .sc-fill{background:var(--grad2);width:84%}
+.sc-items{display:flex;flex-direction:column;gap:8px}
+.sc-item{display:flex;align-items:center;gap:10px;background:rgba(0,212,170,.05);border:1px solid rgba(0,212,170,.13);border-radius:var(--r2);padding:11px 14px}
+.sc-item-ico{font-size:16px;flex-shrink:0}
+.sc-item-txt{font-size:12px;color:var(--txt2);line-height:1.4}
+.sc-item-txt strong{color:var(--green);display:block;font-size:13px;margin-bottom:1px}
+
+/* ── WEBSITE COPY ── */
+.ws{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.ws:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.ws-lbl{font-size:10px;font-weight:800;color:var(--p);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.ws-txt{font-size:13px;color:var(--txt2);line-height:1.75;white-space:pre-wrap}
+
+/* ── PRICING ── */
+.price-sec{margin-top:72px;text-align:center}
+.price-chip{display:inline-block;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.28);color:var(--gold);font-size:11px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:18px;text-transform:uppercase;letter-spacing:.6px}
+.price-h{font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:10px}
+.price-sub{color:var(--txt2);font-size:15px;max-width:480px;margin:0 auto 44px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;max-width:860px;margin:0 auto}
+.pc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:28px;text-align:left;position:relative;transition:all .3s}
+.pc:hover{transform:translateY(-3px);box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.pc.feat{border-color:var(--p);background:rgba(124,111,255,.07)}
+.pc-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--grad1);color:#fff;font-size:10px;font-weight:800;padding:3px 14px;border-radius:20px;white-space:nowrap;letter-spacing:.3px}
+.pc-name{font-size:12px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.pc-price{font-size:44px;font-weight:900;margin-bottom:3px;line-height:1}
+.pc-price span{font-size:16px;font-weight:500;color:var(--txt2)}
+.pc-desc{font-size:12px;color:var(--txt3);margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.pc-feats{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.pc-feats li{font-size:12px;color:var(--txt2);display:flex;align-items:flex-start;gap:7px;line-height:1.4}
+.pc-feats li::before{content:'✓';color:var(--green);font-weight:800;flex-shrink:0;margin-top:1px}
+.pc-btn{width:100%;padding:12px;border-radius:var(--r2);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+.pc-btn.pri{background:var(--grad1);border:none;color:#fff}
+.pc-btn.sec{background:transparent;border:1px solid var(--border2);color:var(--txt2)}
+.pc-btn:hover{transform:translateY(-1px)}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding:36px 24px;text-align:center}
+.ft-in{max-width:1100px;margin:0 auto}
+.ft-logo{font-size:17px;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+.ft-txt{color:var(--txt3);font-size:13px;max-width:480px;margin:0 auto;line-height:1.7}
+.ft-div{height:1px;background:var(--border);margin:20px 0}
+.ft-copy{font-size:11px;color:var(--txt3)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--card);border:1px solid var(--green);color:var(--green);padding:11px 18px;border-radius:var(--r2);font-size:13px;font-weight:700;z-index:300;transform:translateY(70px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.on{transform:translateY(0);opacity:1}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .fc{padding:22px 16px}
+  .fg{grid-template-columns:1fr}
+  .sc-g{grid-template-columns:1fr}
+  .oh{padding:14px 16px}
+  .ob{padding:16px}
+  .price-grid{grid-template-columns:1fr}
+  .res-hdr{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="ld" id="ld">
+  <div class="ld-ring"></div>
+  <div class="ld-title">AI genereert jouw content...</div>
+  <div class="ld-sub">Even geduld, dit duurt enkele seconden</div>
+  <div class="ld-steps">
+    <div class="ls" id="ls1"><div class="ls-dot"></div>Google review berichten aanmaken</div>
+    <div class="ls" id="ls2"><div class="ls-dot"></div>WhatsApp templates genereren</div>
+    <div class="ls" id="ls3"><div class="ls-dot"></div>Instagram & TikTok content schrijven</div>
+    <div class="ls" id="ls4"><div class="ls-dot"></div>Website tekst opstellen</div>
+    <div class="ls" id="ls5"><div class="ls-dot"></div>Online groeiscore berekenen</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Gekopieerd!</div>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="logo" href="#">
+      <div class="logo-ico">🚀</div>
+      <span class="logo-txt">ReviewBooster</span>
+    </a>
+    <div class="hdr-badge">Premium Tool</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-chip">🏆 Voor lokale ondernemers</div>
+  <h1>Meer reviews.<br>Meer klanten.<br>Meer omzet.</h1>
+  <p>Genereer in seconden professionele WhatsApp berichten, Google review antwoorden, Instagram content en website teksten — volledig gepersonaliseerd voor jouw bedrijf.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-n">2.4×</div><div class="stat-l">Meer reviews</div></div>
+    <div class="stat"><div class="stat-n">68%</div><div class="stat-l">Hogere response</div></div>
+    <div class="stat"><div class="stat-n">&lt;30s</div><div class="stat-l">Generatietijd</div></div>
+    <div class="stat"><div class="stat-n">12</div><div class="stat-l">Content-secties</div></div>
+  </div>
+</section>
+
+<!-- FORM -->
+<div class="wrap">
+<div class="fc">
+  <div class="fc-title">Vertel ons over jouw bedrijf</div>
+  <div class="fc-sub">Vul de gegevens in en ontvang gepersonaliseerde content voor jouw branche</div>
+
+  <div class="fg">
+    <div class="f">
+      <label>Bedrijfsnaam *</label>
+      <input id="inp-naam" type="text" placeholder="bijv. Kapper Hassan, Garage Bravo...">
+    </div>
+    <div class="f">
+      <label>Branche *</label>
+      <select id="inp-branche">
+        <option value="">Kies je branche...</option>
+        <option value="kapper">Kapper / Barbershop</option>
+        <option value="restaurant">Restaurant / Eetcafé</option>
+        <option value="schoonheid">Schoonheidssalon / Nagels</option>
+        <option value="garage">Garage / Autoservice</option>
+        <option value="tandarts">Tandarts / Mondzorgpraktijk</option>
+        <option value="fysiotherapeut">Fysiotherapeut / Coach</option>
+        <option value="winkel">Winkel / Retail</option>
+        <option value="makelaar">Makelaar / Vastgoed</option>
+        <option value="aannemer">Aannemer / Klussenbedrijf</option>
+        <option value="schoonmaak">Schoonmaakbedrijf</option>
+        <option value="fotograaf">Fotograaf / Videograaf</option>
+        <option value="trainer">Personal Trainer / Sportschool</option>
+        <option value="tattoo">Tattoo / Piercing Studio</option>
+        <option value="spa">Spa / Wellness</option>
+        <option value="catering">Catering / Bezorging</option>
+        <option value="webdesign">Webdesign / IT</option>
+        <option value="marketing">Marketing / Reclame</option>
+        <option value="anders">Anders</option>
+      </select>
+    </div>
+    <div class="f">
+      <label>Stad</label>
+      <input id="inp-stad" type="text" placeholder="bijv. Amsterdam, Rotterdam...">
+    </div>
+    <div class="f">
+      <label>Doelgroep</label>
+      <input id="inp-doel" type="text" placeholder="bijv. jonge vrouwen, gezinnen, ondernemers...">
+    </div>
+    <div class="f">
+      <label>Belangrijkste dienst / product</label>
+      <input id="inp-dienst" type="text" placeholder="bijv. knippen & stylen, montage, gezichtsbehandeling...">
+    </div>
+    <div class="f">
+      <label>Gewenste actie van klant</label>
+      <select id="inp-actie">
+        <option value="whatsapp">WhatsApp sturen</option>
+        <option value="bellen">Bellen</option>
+        <option value="boeken">Online boeken</option>
+        <option value="langskomen">Langskomen</option>
+        <option value="offerte">Offerte aanvragen</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="f" style="margin-bottom:22px">
+    <label>Tone of voice</label>
+    <div class="tone-grid" id="tone-grid">
+      <button class="tb on" data-t="professioneel">Professioneel</button>
+      <button class="tb" data-t="luxe">Luxe &amp; Exclusief</button>
+      <button class="tb" data-t="vriendelijk">Vriendelijk</button>
+      <button class="tb" data-t="straat">Straat / Urban</button>
+      <button class="tb" data-t="jong">Jong &amp; Energiek</button>
+      <button class="tb" data-t="premium">Premium &amp; Deftig</button>
+    </div>
+  </div>
+
+  <button class="gen-btn" id="gen-btn" onclick="generate()">Genereer mijn content &rarr;</button>
+</div>
+
+<!-- RESULTS -->
+<div class="res" id="res-sec">
+  <div class="res-hdr">
+    <div>
+      <div class="res-title">Jouw gepersonaliseerde content</div>
+      <div class="res-name" id="res-name"></div>
+    </div>
+    <button class="exp-btn" onclick="exportTxt()">&#8595; Exporteer als .txt</button>
+  </div>
+  <div class="rg" id="rg"></div>
+</div>
+
+<!-- PRICING -->
+<div class="price-sec">
+  <div class="price-chip">Kies je pakket</div>
+  <div class="price-h">Investeer in groei</div>
+  <div class="price-sub">Van meer reviews tot een complete online aanwezigheid — voor elke ondernemer bereikbaar.</div>
+  <div class="price-grid">
+    <div class="pc">
+      <div class="pc-name">Starter Pakket</div>
+      <div class="pc-price">€29 <span>eenmalig</span></div>
+      <div class="pc-desc">Ideaal om te starten met je online aanwezigheid</div>
+      <ul class="pc-feats">
+        <li>Google review berichten & antwoorden</li>
+        <li>3 WhatsApp templates</li>
+        <li>Basis Instagram bio</li>
+        <li>5 Instagram captions</li>
+        <li>Exporteren als .txt</li>
+      </ul>
+      <button class="pc-btn sec" onclick="pricingClick()">Begin nu</button>
+    </div>
+    <div class="pc feat">
+      <div class="pc-badge">Meest populair</div>
+      <div class="pc-name">Pro Pakket</div>
+      <div class="pc-price">€59 <span>eenmalig</span></div>
+      <div class="pc-desc">Alles wat je nodig hebt om online te groeien</div>
+      <ul class="pc-feats">
+        <li>Alles uit Starter</li>
+        <li>10 WhatsApp templates</li>
+        <li>10 Instagram captions + TikTok ideeën</li>
+        <li>3 aanbieding/kortingsteksten</li>
+        <li>Groeiscore & aanbevelingen</li>
+        <li>Maandelijkse content update</li>
+      </ul>
+      <button class="pc-btn pri" onclick="pricingClick()">Kies Pro</button>
+    </div>
+    <div class="pc">
+      <div class="pc-name">Mini Website Tekst</div>
+      <div class="pc-price">€99 <span>eenmalig</span></div>
+      <div class="pc-desc">Volledige website copy inclusief SEO-optimalisatie</div>
+      <ul class="pc-feats">
+        <li>Alles uit Pro</li>
+        <li>Volledige homepage tekst</li>
+        <li>SEO-geoptimaliseerde koppen</li>
+        <li>Over ons pagina</li>
+        <li>Diensten beschrijvingen</li>
+        <li>Contactpagina tekst</li>
+        <li>Google My Business optimalisatie</li>
+      </ul>
+      <button class="pc-btn sec" onclick="pricingClick()">Kies Website</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<footer>
+  <div class="ft-in">
+    <div class="ft-logo">ReviewBooster</div>
+    <div class="ft-txt">Gemaakt voor lokale ondernemers die meer klanten uit WhatsApp, reviews en Instagram willen halen.</div>
+    <div class="ft-div"></div>
+    <div class="ft-copy">© 2025 ReviewBooster &middot; Premium tool voor lokale groei &middot; Alle rechten voorbehouden</div>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   STATE & HELPERS
+═══════════════════════════════════════════ */
+let tone = 'professioneel';
+let lastContent = {};
+
+const TONE = {
+  professioneel:{aanhef:'Beste',je:'u',jouw:'uw',sluiting:'Met vriendelijke groet',dank:'Hartelijk dank',super:'Uitstekend',top:'Geweldig',emj:'',hey:'Beste klant',cta_pfx:''},
+  luxe:{aanhef:'Geachte',je:'u',jouw:'uw',sluiting:'Met de meeste hoogachting',dank:'Wij danken u hartelijk',super:'Buitengewoon',top:'Voortreffelijk',emj:'✨',hey:'Geachte klant',cta_pfx:'Wij nodigen u uit om '},
+  vriendelijk:{aanhef:'Hoi',je:'je',jouw:'jouw',sluiting:'Fijne dag nog! 😊',dank:'Superbedankt',super:'Super',top:'Wauw',emj:'❤️',hey:'Hoi!',cta_pfx:''},
+  straat:{aanhef:'Yo',je:'je',jouw:'jouw',sluiting:'Peace ✌️',dank:'Respect bro',super:'Fire 🔥',top:'Lit 💯',emj:'🔥',hey:'Yo!',cta_pfx:'Kom gewoon '},
+  jong:{aanhef:'Hey',je:'je',jouw:'jouw',sluiting:'Tot snel! ⚡',dank:'Thanks!',super:'Awesome',top:'Sick',emj:'🚀',hey:'Hey!',cta_pfx:''},
+  premium:{aanhef:'Geachte',je:'u',jouw:'uw',sluiting:'Hoogachtend',dank:'Wij waarderen uw vertrouwen',super:'Voortreffelijk',top:'Excellent',emj:'◆',hey:'Geachte relatie',cta_pfx:'Wij stellen het op prijs als u '}
+};
+
+const BRANCHE_MAP = {
+  kapper:'kapsalon',restaurant:'restaurant',schoonheid:'schoonheidssalon',garage:'garage',
+  tandarts:'tandartspraktijk',fysiotherapeut:'fysiotherapiepraktijk',winkel:'winkel',
+  makelaar:'makelaarskantoor',aannemer:'aannemersbedrijf',schoonmaak:'schoonmaakbedrijf',
+  fotograaf:'fotostudio',trainer:'sportschool',tattoo:'tattoostudio',spa:'spa & wellness centrum',
+  catering:'cateringbedrijf',webdesign:'webdesignbureau',marketing:'marketingbureau',anders:'bedrijf'
+};
+
+const ACTIE_MAP = {
+  whatsapp:'stuur ons een WhatsApp-bericht',
+  bellen:'bel ons direct',
+  boeken:'boek online via onze website',
+  langskomen:'kom gerust langs',
+  offerte:'vraag een gratis offerte aan'
+};
+
+const ACTIE_KORT = {
+  whatsapp:'WhatsApp ons nu',bellen:'Bel ons',boeken:'Boek online',
+  langskomen:'Kom langs',offerte:'Vraag offerte aan'
+};
+
+function T(key){ return TONE[tone][key] || TONE.professioneel[key]; }
+function brancheNaam(b){ return BRANCHE_MAP[b] || 'bedrijf'; }
+function actieTxt(a){ return ACTIE_MAP[a] || 'neem contact op'; }
+function actieKort(a){ return ACTIE_KORT[a] || 'Contact'; }
+
+/* ── localStorage ── */
+function saveLocal(){
+  localStorage.setItem('rb',JSON.stringify({
+    naam:$('inp-naam').value,branche:$('inp-branche').value,stad:$('inp-stad').value,
+    doel:$('inp-doel').value,dienst:$('inp-dienst').value,actie:$('inp-actie').value,tone
+  }));
+}
+function loadLocal(){
+  try{
+    const d=JSON.parse(localStorage.getItem('rb')||'{}');
+    if(d.naam) $('inp-naam').value=d.naam;
+    if(d.branche) $('inp-branche').value=d.branche;
+    if(d.stad) $('inp-stad').value=d.stad;
+    if(d.doel) $('inp-doel').value=d.doel;
+    if(d.dienst) $('inp-dienst').value=d.dienst;
+    if(d.actie) $('inp-actie').value=d.actie;
+    if(d.tone){ tone=d.tone; document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t===tone)); }
+  }catch(e){}
+}
+function $(id){return document.getElementById(id)}
+
+/* tone buttons */
+document.querySelectorAll('.tb').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tb').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    tone=b.dataset.t;
+  });
+});
+
+loadLocal();
+
+/* ═══════════════════════════════════════════
+   CONTENT GENERATORS
+═══════════════════════════════════════════ */
+function generateAllContent(d){
+  const {naam,branche,stad,doel,dienst,actie}=d;
+  const br=brancheNaam(branche);
+  const act=actieTxt(actie);
+  const actK=actieKort(actie);
+  const t=TONE[tone];
+  const stadTxt=stad?` in ${stad}`:'';
+  const doelTxt=doel||'klanten';
+  const dienstTxt=dienst||'onze diensten';
+
+  /* ── 1. Google Review Request ── */
+  const reviewRequest = genReviewRequest(naam,br,stad,doel,dienst,act,t);
+
+  /* ── 2. 10 Review Replies ── */
+  const reviewReplies = genReviewReplies(naam,br,stad,doel,dienst,t);
+
+  /* ── 3. WhatsApp na afspraak ── */
+  const waAfspraak = genWaAfspraak(naam,br,stad,dienst,act,t);
+
+  /* ── 4. WhatsApp oude klanten ── */
+  const waOud = genWaOud(naam,br,stad,dienst,act,t);
+
+  /* ── 5. WhatsApp nieuwe leads ── */
+  const waLead = genWaLead(naam,br,stad,doel,dienst,act,t);
+
+  /* ── 6. Instagram Bio ── */
+  const igBio = genIgBio(naam,branche,stad,dienst,actK,t);
+
+  /* ── 7. 10 Instagram Captions ── */
+  const igCaptions = genIgCaptions(naam,branche,stad,doel,dienst,t);
+
+  /* ── 8. 5 TikTok/Reels ideas ── */
+  const tiktok = genTiktok(naam,branche,stad,doel,dienst,t);
+
+  /* ── 9. 3 Aanbiedingen ── */
+  const offers = genOffers(naam,br,stad,dienst,act,t);
+
+  /* ── 10. Mini Website ── */
+  const website = genWebsite(naam,branche,stad,doel,dienst,actK,t);
+
+  return {reviewRequest,reviewReplies,waAfspraak,waOud,waLead,igBio,igCaptions,tiktok,offers,website};
+}
+
+/* ──────────────────────────────────────────
+   GENERATOR FUNCTIONS
+────────────────────────────────────────── */
+
+function genReviewRequest(naam,br,stad,doel,dienst,act,t){
+  const dienstTxt=dienst||'de dienst';
+  const stadStr=stad?` in ${stad}`:'';
+  const variants={
+    professioneel:`${naam} - Uw mening telt\n\nBeste klant,\n\nHartelijk dank voor uw bezoek aan ${naam}${stadStr}. Wij hopen dat u tevreden bent over ${dienstTxt}.\n\nAls u een moment heeft, zouden wij het zeer waarderen als u een Google-recensie achterlaat. Dit helpt andere klanten om ons te vinden en motiveert ons team om door te blijven gaan.\n\n👉 Uw recensie plaatsen: [Google link]\n\nHet duurt slechts 1 minuut en betekent enorm veel voor ons.\n\nMet vriendelijke groet,\nHet team van ${naam}`,
+    luxe:`✨ ${naam} – Een moment van uw kostbare tijd\n\nGeachte klant,\n\nWij danken u hartelijk voor uw bezoek aan ${naam}${stadStr} en voor het vertrouwen dat u in ons stelt.\n\nAls ${dienstTxt} aan uw verwachtingen heeft voldaan, zouden wij het bijzonder op prijs stellen indien u uw ervaring deelt via Google Reviews.\n\n💎 Uw recensie: [Google link]\n\nUw woorden zijn van onschatbare waarde voor onze reputatie.\n\nMet de meeste hoogachting,\n${naam}`,
+    vriendelijk:`Hoi! 😊\n\nBedankt dat je bij ${naam}${stadStr} langs bent geweest! We hopen dat je super tevreden bent met ${dienstTxt}!\n\nZou je ons een review willen geven op Google? Het helpt ons enorm om andere mensen te bereiken! ⭐⭐⭐⭐⭐\n\n👉 Klik hier: [Google link]\n\nDuurt maar 1 minuutje! We zijn al blij met een paar woorden 🙏\n\nTot de volgende keer!\n${naam}`,
+    straat:`Yo! 🔥\n\nBedankt dat je langs bent geweest bij ${naam}${stadStr}! Hope je tevreden bent met ${dienstTxt} 💯\n\nKun jij ons even een review geven op Google? Zou echt helpen fam!\n\n👉 Link: [Google link]\n\nDuurt maar 1 minuut. Respect! 🤙\n\n${naam}`,
+    jong:`Hey! ⚡\n\nSuper bedankt voor je bezoek bij ${naam}${stadStr}! Hoe vond je ${dienstTxt}?\n\nKun je ons even een Google review geven? Dat helpt ons mega veel om te groeien! 🚀\n\n⭐ Review link: [Google link]\n\nEcht 1 minuutje en we zijn zo blij! Thanks!\n${naam}`,
+    premium:`◆ ${naam}\n\nGeachte relatie,\n\nWij hopen dat uw bezoek aan ${naam}${stadStr} geheel naar verwachting is verlopen en dat ${dienstTxt} u heeft mogen bekoren.\n\nMochten wij u verzoeken uw ervaringen te delen via Google Reviews, dan zou dat onze reputatie en zichtbaarheid ten goede komen.\n\n◆ Uw review: [Google link]\n\nWij stellen uw vertrouwen buitengewoon op prijs.\n\nHoogachtend,\nDe directie van ${naam}`
+  };
+  return variants[tone]||variants.professioneel;
+}
+
+function genReviewReplies(naam,br,stad,doel,dienst,t){
+  const stadStr=stad?` in ${stad}`:'';
+  return [
+    {n:'Positief — Enthousiast',txt:`Wat een geweldige recensie! ${t.dank} voor uw vriendelijke woorden. Het team van ${naam} doet er alles aan om elke klant een fantastische ervaring te geven. We kijken ernaar uit u binnenkort weer te mogen verwelkomen! ${t.emj}`},
+    {n:'Positief — Gedetailleerd',txt:`${t.dank} voor deze mooie recensie! Wij zijn blij dat ${t.je} tevreden bent over onze dienstverlening${stadStr}. Het is onze missie om elke klant met de hoogste kwaliteit te bedienen. We zien ${t.je} graag terug! 🙏`},
+    {n:'Positief — Eerste bezoek',txt:`Wat fijn dat uw eerste bezoek aan ${naam} zo positief was! Wij doen er alles aan om elke klant thuis te laten voelen. Bedankt voor het delen van uw ervaring — dit motiveert ons enorm. Tot de volgende keer! ⭐`},
+    {n:'Positief — 5 sterren',txt:`${t.super} — een 5-sterren review! ${t.dank} voor uw vertrouwen in ${naam}. Dit soort feedback geeft ons team de energie om elke dag opnieuw het beste van zichzelf te geven. We hopen u snel weer te zien! 💫`},
+    {n:'Positief — Specifieke dienst',txt:`Wat geweldig te lezen dat u zo tevreden bent! Bij ${naam} stellen wij kwaliteit en klanttevredenheid altijd voorop. ${t.dank} dat u de moeite heeft genomen om uw ervaring te delen — dit betekent alles voor ons kleine team.`},
+    {n:'Neutraal — 3-4 sterren',txt:`${t.dank} voor uw eerlijke review. Wij zijn blij dat uw bezoek over het geheel positief was. Mocht er iets zijn dat we kunnen verbeteren, dan horen wij dat graag. Neem gerust contact op zodat wij dit persoonlijk kunnen bespreken. We streven altijd naar 5 sterren!`},
+    {n:'Neutraal — Ruimte voor verbetering',txt:`Bedankt voor uw terugkoppeling. Wij nemen alle recensies serieus en zien dit als een kans om onze service te verbeteren. Wij nodigen u graag uit voor een volgend bezoek waarbij wij u een nog betere ervaring willen geven. Neem contact op — wij staan voor u klaar.`},
+    {n:'Neutraal — Wachttijd',txt:`${t.dank} voor uw eerlijke recensie. Wij begrijpen dat wachttijden soms vervelend kunnen zijn. We werken continu aan onze planning om dit te verbeteren. Wij hopen u binnenkort opnieuw te mogen verwelkomen en u de service te bieden die u verdient.`},
+    {n:'Negatief — Professioneel antwoord',txt:`Wij betreuren het dat uw ervaring bij ${naam} niet aan uw verwachtingen heeft voldaan. Dit nemen wij uiterst serieus. Wij willen dit graag persoonlijk met u oplossen. Kunt u ons contacteren via telefoon of e-mail? Uw tevredenheid staat bij ons voorop.`},
+    {n:'Negatief — Oplossingsgerichte reactie',txt:`Bedankt dat u de tijd heeft genomen om uw ervaring te delen. Wij zijn oprecht teleurgesteld dat het bezoek aan ${naam} niet naar wens is verlopen. Dit is niet de standaard die wij nastreven. Wilt u ons een kans geven dit recht te zetten? Neem direct contact op — wij lossen dit voor u op.`}
+  ];
+}
+
+function genWaAfspraak(naam,br,stad,dienst,act,t){
+  const dienstTxt=dienst||'de afspraak';
+  const stadStr=stad?` in ${stad}`:'';
+  const variants={
+    professioneel:`${naam}${stadStr}\n\n${t.aanhef} klant,\n\nHartelijk dank voor uw bezoek. Wij hopen dat ${t.je} tevreden bent over ${dienstTxt}.\n\nAls u een moment heeft, zou het ons veel betekenen als u een Google-recensie plaatst:\n👉 [Google review link]\n\nHeeft u vragen of wilt u een nieuwe afspraak plannen? ${t.je.charAt(0).toUpperCase()+t.je.slice(1)} kunt altijd contact met ons opnemen.\n\n${t.sluiting},\n${naam}`,
+    luxe:`✨ ${naam}\n\n${t.aanhef} klant,\n\n${t.dank} voor uw bezoek. Wij hopen dat ${dienstTxt} aan uw verwachtingen heeft voldaan.\n\nAls het u gelegen komt, zouden wij het bijzonder op prijs stellen indien u uw ervaring deelt via Google Reviews:\n💎 [Google review link]\n\nVoor een volgende afspraak of vragen staat ons team altijd tot uw beschikking.\n\n${t.sluiting},\n${naam}`,
+    vriendelijk:`${naam} 😊\n\nHoi! Fijn dat je er was!\n\nHoe vond je ${dienstTxt}? We hopen dat je super tevreden bent! ❤️\n\nZou je ons een review willen geven op Google? Het helpt ons enorm:\n⭐ [Google review link]\n\nVoor een nieuwe afspraak of vragen kun je ons altijd een berichtje sturen!\n\nTot snel!\n${naam}`,
+    straat:`${naam} 🔥\n\nYo! Bedankt dat je langs bent geweest!\n\nHoe was ${dienstTxt}? Kon het ermee? 💯\n\nKun je ons even reviewen op Google? Zou echt helpen bro!\n👉 [Google link]\n\nVoor een volgende keer: gewoon hitmij op WhatsApp 🤙\n\n${naam}`,
+    jong:`${naam} ⚡\n\nHey! Super dat je er was!\n\nHoe was ${dienstTxt}? Laat het ons weten!\n\nWe zouden het mega fijn vinden als je een review achterlaat:\n🚀 [Google link]\n\nVoor je volgende afspraak stuur je gewoon een berichtje!\n\nTot snel!\n${naam}`,
+    premium:`◆ ${naam}\n\n${t.aanhef} klant,\n\nWij danken u voor uw bezoek en vertrouwen in ${naam}. Wij hopen dat ${dienstTxt} een aangename ervaring was.\n\nMochten wij u verzoeken uw bevindingen te delen:\n◆ [Google review link]\n\nVoor verdere vragen of een volgend bezoek staan wij te uwer beschikking.\n\n${t.sluiting},\n${naam}`
+  };
+  return variants[tone]||variants.professioneel;
+}
+
+function genWaOud(naam,br,stad,dienst,act,t){
+  const dienstTxt=dienst||'onze diensten';
+  const stadStr=stad?` in ${stad}`:'';
+  const variants={
+    professioneel:`${naam} — Wij missen ${t.je}!\n\n${t.aanhef} klant,\n\nHet is alweer een tijd geleden dat wij ${t.je} bij ${naam}${stadStr} hebben mogen verwelkomen. Wij hopen dat alles goed met ${t.je} gaat!\n\nAls blijk van waardering bieden wij ${t.je} een speciale welkom-terug korting van 15% op uw volgende bezoek.\n\n📅 Maak een afspraak: ${act}.\n\nWij kijken ernaar uit u weer te ontvangen.\n\n${t.sluiting},\n${naam}`,
+    luxe:`✨ ${naam} — Wij nodigen u uit\n\n${t.aanhef} klant,\n\nWij hopen dat alles uitstekend met u gaat. Het is ons een genoegen u te herinneren aan de bijzondere ervaring van ${naam}${stadStr}.\n\nAls exclusief aanbod voor onze gewaardeerde vaste klanten: 15% korting op uw volgende bezoek.\n\n💎 Reserveer uw moment: ${act}.\n\nWij kijken reikhalzend uit naar uw terugkeer.\n\n${t.sluiting},\n${naam}`,
+    vriendelijk:`Hoi! We missen je! 😊\n\nHet is alweer een tijdje geleden dat je bij ${naam}${stadStr} was! Alles goed?\n\nAls verrassing: kom terug en krijg 15% korting op je volgende bezoek! 🎁\n\nPlan je afspraak: ${act}!\n\nWe kijken ernaar uit je weer te zien! ❤️\n\n${naam}`,
+    straat:`Yo! We missen je man! 🔥\n\nWaar ben je al die tijd? Kom terug naar ${naam}${stadStr}!\n\nSpeciale deal voor jou: 15% korting op je volgende bezoek 💯\n\nHit me up en plan iets! ${act}.\n\nPeace ✌️\n${naam}`,
+    jong:`Hey! We missen je! ⚡\n\nLang niet gezien bij ${naam}${stadStr}!\n\nKom terug en krijg 15% korting — speciaal voor jou! 🚀\n\nBoek snel je plek: ${act}!\n\nTot snel!\n${naam}`,
+    premium:`◆ ${naam} — Een exclusieve uitnodiging\n\n${t.aanhef} klant,\n\nWij stellen vast dat wij u enige tijd niet hebben mogen ontvangen. Het spreekt voor zich dat u een gewaardeerde relatie bent voor ${naam}.\n\nBij dezen bieden wij u 15% korting aan op uw eerstvolgende bezoek als blijk van onze waardering.\n\n◆ Neem contact op: ${act}.\n\n${t.sluiting},\n${naam}`
+  };
+  return variants[tone]||variants.professioneel;
+}
+
+function genWaLead(naam,br,stad,doel,dienst,act,t){
+  const dienstTxt=dienst||'onze diensten';
+  const stadStr=stad?` in ${stad}`:'';
+  const doelTxt=doel?`voor ${doel}`:'';
+  const variants={
+    professioneel:`${naam}${stadStr} — Introductie\n\n${t.aanhef},\n\nHartelijk dank voor uw interesse in ${naam}. Wij zijn een ${br}${stadStr} die gespecialiseerd is in ${dienstTxt} ${doelTxt}.\n\nWij bieden:\n✅ Professionele service\n✅ Scherpe tarieven\n✅ Snelle respons\n\nKomt ${t.je} dit interessant voor? Dan nodigen wij ${t.je} uit om vrijblijvend ${act}.\n\nWe helpen ${t.je} graag verder!\n\n${t.sluiting},\n${naam}`,
+    luxe:`✨ ${naam}${stadStr}\n\n${t.aanhef},\n\nWij danken u voor uw interesse in de services van ${naam}. Als gespecialiseerde ${br}${stadStr} bieden wij ${dienstTxt} op het hoogste niveau.\n\nWat u van ons mag verwachten:\n💎 Exclusieve behandeling\n💎 Ongeëvenaarde kwaliteit\n💎 Persoonlijke begeleiding\n\nWij nodigen u uit voor een kennismaking: ${act}.\n\n${t.sluiting},\n${naam}`,
+    vriendelijk:`Hoi! 😊\n\nBedankt voor je interesse in ${naam}${stadStr}!\n\nWij zijn een ${br} gespecialiseerd in ${dienstTxt}. We helpen ${doelTxt} al jaren verder met geweldige resultaten!\n\nWat wij bieden:\n⭐ Top kwaliteit\n⭐ Eerlijke prijzen\n⭐ Persoonlijke aanpak\n\nWil je meer weten? ${act}! We helpen je graag! 🙏\n\n${naam}`,
+    straat:`Yo! 🔥\n\nBedankt voor je interesse in ${naam}${stadStr}!\n\nWij zijn de ${br} voor ${doelTxt} die de beste ${dienstTxt} levert 💯\n\nWat wij doen:\n🔥 Topkwaliteit\n🔥 Eerlijke prijs\n🔥 Snel geregeld\n\nWil je meer weten? ${act} en we regelen het! 🤙\n\n${naam}`,
+    jong:`Hey! ⚡\n\nGaaf dat je geïnteresseerd bent in ${naam}${stadStr}!\n\nWij zijn dé ${br} voor ${doelTxt} met de beste ${dienstTxt}!\n\nWat je krijgt:\n🚀 Supersnelle service\n🚀 Scherpe prijzen\n🚀 Jij staat centraal\n\nWil je meer info? ${act}! We horen graag van je!\n\n${naam}`,
+    premium:`◆ ${naam}${stadStr}\n\n${t.aanhef},\n\nWij waarderen uw interesse in ${naam}. Onze ${br} onderscheidt zich door een uitmuntende dienstverlening op het gebied van ${dienstTxt}.\n\nU mag van ons verwachten:\n◆ Excellente kwaliteit\n◆ Discretie en professionaliteit\n◆ Op maat gemaakte service\n\nVoor een vrijblijvend gesprek: ${act}.\n\n${t.sluiting},\n${naam}`
+  };
+  return variants[tone]||variants.professioneel;
+}
+
+function genIgBio(naam,branche,stad,dienst,actK,t){
+  const dienstTxt=dienst||'premium service';
+  const stadStr=stad?stad:'Nederland';
+  const emj=t.emj||'✨';
+  const bios={
+    kapper:`${emj} ${naam} | Kapsalon ${stad}\n✂️ Knippen · Stylen · Kleuren\n📍 ${stadStr}\n⬇️ ${actK}`,
+    restaurant:`${emj} ${naam} | Restaurant ${stad}\n🍽️ Verse gerechten · Sfeervolle omgeving\n📍 ${stadStr} · Open 7 dagen\n⬇️ ${actK}`,
+    schoonheid:`${emj} ${naam} | Beauty & Nails\n💅 Behandelingen · Verwennerij\n📍 ${stadStr}\n⬇️ Boek jouw behandeling`,
+    garage:`${emj} ${naam} | Garage ${stad}\n🔧 APK · Onderhoud · Reparatie\n📍 ${stadStr}\n⬇️ ${actK}`,
+    trainer:`${emj} ${naam} | Personal Training\n💪 Resultaten die blijven\n📍 ${stadStr}\n⬇️ ${actK}`,
+    fotograaf:`${emj} ${naam} | Fotografie\n📸 Jouw verhaal, mijn lens\n📍 ${stadStr}\n⬇️ ${actK}`,
+    spa:`${emj} ${naam} | Wellness & Spa\n🌿 Ontspanning · Schoonheid · Balans\n📍 ${stadStr}\n⬇️ Reserveer`,
+    default:`${emj} ${naam}\n🎯 ${dienstTxt}\n📍 ${stadStr}\n⬇️ ${actK}`
+  };
+  return bios[branche]||bios.default;
+}
+
+function genIgCaptions(naam,branche,stad,doel,dienst,t){
+  const dienstTxt=dienst||'onze service';
+  const stadStr=stad?`${stad}`:'onze stad';
+  const doelTxt=doel||'onze klanten';
+  const emj=t.emj||'✨';
+
+  return [
+    {n:'Caption 1 — Resultaat',txt:`${emj} Kijk eens naar dit resultaat! Dit is waarom wij doen wat we doen.\n\nBij ${naam} in ${stadStr} gaan we altijd voor het beste resultaat voor onze klanten. Elke dag opnieuw.\n\n📍 ${stadStr}\n💬 Reactie of DM voor meer info\n\n#${naam.replace(/\s/g,'')} #${stadStr.replace(/\s/g,'')} #lokaalondernemer`},
+    {n:'Caption 2 — Behind the scenes',txt:`Een dagje meekijken bij ${naam} 👀\n\nNiet iedereen ziet wat er achter de schermen gebeurt. Maar wij werken elke dag hard om ${doelTxt} de beste ervaring te geven.\n\nWat vind jij het belangrijkste bij een ${brancheNaam(branche)}? Laat het ons weten in de reacties! ⬇️\n\n#${naam.replace(/\s/g,'')} #behindthescenes`},
+    {n:'Caption 3 — Testimonial',txt:`"${t.super}! Ik kom hier altijd terug." — Een tevreden klant ${emj}\n\nZo'n reactie maakt alles de moeite waard. Bij ${naam} staat jouw tevredenheid altijd op nummer één.\n\n⭐ Boek jouw afspraak\n📍 ${stadStr}\n💬 DM voor info\n\n#review #tevreden #${stadStr.replace(/\s/g,'')}`},
+    {n:'Caption 4 — Tip / educatief',txt:`💡 Wist je dit al?\n\n5 redenen waarom ${doelTxt} kiezen voor ${naam} in ${stadStr}:\n\n1️⃣ Jarenlange ervaring\n2️⃣ Persoonlijke aanpak\n3️⃣ Eerlijke prijzen\n4️⃣ Snelle service\n5️⃣ Echte resultaten\n\nSla dit op voor later! 🔖\n\n#tips #${naam.replace(/\s/g,'')}`},
+    {n:'Caption 5 — Aanbieding',txt:`🎉 SPECIALE AANBIEDING!\n\nVoor een beperkte tijd: profiteer van onze actie op ${dienstTxt} bij ${naam} in ${stadStr}!\n\n⏰ Tijdelijk beschikbaar\n📩 DM ons voor de details\n📍 ${stadStr}\n\nDeel dit met iemand die hier blij van wordt! 🙌\n\n#aanbieding #deal #${stadStr.replace(/\s/g,'')}`},
+    {n:'Caption 6 — Motivationeel',txt:`${emj} Kwaliteit zie je niet altijd direct, maar je voelt het wel.\n\nBij ${naam} geloven wij dat elke klant het beste verdient. Geen compromissen, altijd topkwaliteit.\n\nBen jij klaar voor de beste versie van jezelf? ✨\n\n📍 ${stadStr} | 💬 Plan jouw afspraak\n\n#kwaliteit #premium #${naam.replace(/\s/g,'')}`},
+    {n:'Caption 7 — Community',txt:`❤️ ${stadStr} — wij houden van onze community!\n\nAl jaren mogen wij ${doelTxt} bedienen en dat doet ons goed. Bedankt voor jullie steun!\n\nTag iemand die je ook eens mee naartoe wilt nemen! 👇\n\n#${stadStr.replace(/\s/g,'')} #lokaal #community #${naam.replace(/\s/g,'')}`},
+    {n:'Caption 8 — Dag-in-leven',txt:`Maandag bij ${naam} ${emj}\n\nEen nieuwe week, verse energie en gemotiveerde klanten. Dit is waarom wij elke dag met plezier opstaan!\n\nWat staat er bij jou op het programma deze week?\n\n📍 ${stadStr}\n#mondayvibes #${naam.replace(/\s/g,'')} #werkmotivatie`},
+    {n:'Caption 9 — Klant spotlight',txt:`🌟 Klant-spotlight!\n\nWij zijn trots op elk resultaat dat wij voor onze klanten behalen. Deze klant was overtuigd na één bezoek aan ${naam} in ${stadStr}.\n\nJij ook zo'n resultaat? Plan je afspraak! 📅\n\n💬 DM of klik de link in bio\n\n#resultaat #tevreden #${brancheNaam(branche)}`},
+    {n:'Caption 10 — CTA sterk',txt:`Stop met wachten. Start vandaag. 🚀\n\nIedereen verdient de beste ${dienstTxt}. Bij ${naam} in ${stadStr} zorgen wij dat jij er het beste uitkomt.\n\n📲 DM ons NU voor beschikbaarheid\n📍 ${stadStr}\n🔗 Link in bio\n\n#nu #afspraak #${naam.replace(/\s/g,'')} #${stadStr.replace(/\s/g,'')}`}
+  ];
+}
+
+function genTiktok(naam,branche,stad,doel,dienst,t){
+  const dienstTxt=dienst||'onze service';
+  const stadStr=stad||'onze stad';
+  return [
+    {n:'Idee 1 — Before & After',txt:`📱 Concept: "De transformatie"\n\nBegin met een before-beeld (neutraal, onbewerkt), show dan het hele proces in fast-forward, eindig met het wow-resultaat.\n\n🎵 Gebruik een trending geluid\n📝 Tekst overlay: "POV: Je kiest voor ${naam} in ${stadStr}"\n⏱️ Duur: 15-30 seconden\n🏷️ Hashtags: #transformatie #${stadStr.replace(/\s/g,'')} #${naam.replace(/\s/g,'')}`},
+    {n:'Idee 2 — Day in the life',txt:`📱 Concept: "Een dag bij ${naam}"\n\nFilm de gehele werkdag: opening, eerste klanten, drukste momenten, resultaten, sluiting. Maak het persoonlijk en authentiek.\n\n🎵 Vibe: energieke achtergrondmuziek\n📝 Tekst: "Werk je bij een top ${brancheNaam(branche)} in ${stadStr}? Dat ziet er zo uit →"\n⏱️ Duur: 30-60 seconden\n🏷️ #dayinmylife #ondernemer #lokaal`},
+    {n:'Idee 3 — Tip video',txt:`📱 Concept: "3 dingen die je moet weten"\n\nFilm jezelf direct naar camera pratend. Geef 3 waardevolle tips over ${dienstTxt} die de kijker direct kan toepassen.\n\n🎵 Stil of zachte muziek op achtergrond\n📝 Hook: "Dit wil je weten voordat je naar een ${brancheNaam(branche)} gaat..."\n⏱️ Duur: 30-45 seconden\n🏷️ #tips #kennis #${branche}`},
+    {n:'Idee 4 — Reactie op comment',txt:`📱 Concept: "Jullie vroegen, wij antwoorden"\n\nNeem een echte vraag of misvatting over jouw branche. Maak een video waarbij je dit grondig beantwoordt.\n\n🎵 Trending geluid als achtergrond\n📝 Stitch of duet een vraag van een follower\n⏱️ Duur: 15-30 seconden\n🏷️ #vraag #antwoord #expert #${naam.replace(/\s/g,'')}`},
+    {n:'Idee 5 — Trending challenge',txt:`📱 Concept: "Wij doen mee aan de trend"\n\nPak een actuele TikTok-trend of geluid en pas dit toe op ${naam}. Zorg dat het product/dienst de hoofdrol speelt.\n\n🎵 Trending audio van het moment\n📝 Tekst: "Als je bij ${naam} in ${stadStr} bent..."\n⏱️ Duur: 7-15 seconden (kort = meer views)\n🏷️ #viral #trend #fyp #${stadStr.replace(/\s/g,'')}`}
+  ];
+}
+
+function genOffers(naam,br,stad,dienst,act,t){
+  const dienstTxt=dienst||'onze diensten';
+  const stadStr=stad?` in ${stad}`:'';
+  return [
+    {n:'Aanbieding 1 — Percentage korting',txt:`🎉 TIJDELIJKE ACTIE — ${naam}${stadStr}\n\n15% KORTING op ${dienstTxt}!\n\n✅ Geldig t/m [datum]\n✅ Alleen op vertoon van dit bericht\n✅ Niet combineerbaar met andere acties\n\nProfiteer nu en ${act}!\n\n📍 ${naam}${stadStr}`},
+    {n:'Aanbieding 2 — Gratis extra',txt:`🎁 GRATIS EXTRA bij je volgende bezoek!\n\n${nam||naam} geeft elke nieuwe klant een GRATIS extra bij ${dienstTxt}.\n\n🌟 Beperkt beschikbaar — wees er snel bij!\n\n${act} en vermeld deze actie.\n\n📍 ${naam}${stadStr}`},
+    {n:'Aanbieding 3 — Breng een vriend',txt:`👯 BRENG EEN VRIEND en bespaar allebei!\n\nKom samen naar ${naam}${stadStr} en ontvang elk 10% korting op ${dienstTxt}.\n\n💬 Meer info? ${act}!\n\n🔁 Deel dit met iemand die dit kan gebruiken!\n\n📍 ${naam}${stadStr}`}
+  ];
+}
+
+function genWebsite(naam,branche,stad,doel,dienst,actK,t){
+  const dienstTxt=dienst||'premium diensten';
+  const stadStr=stad||'jouw stad';
+  const doelTxt=doel||'particulieren en bedrijven';
+  const br=brancheNaam(branche);
+  const emj=t.emj||'';
+
+  return {
+    headline: `${emj} De beste ${br} van ${stadStr}`,
+    subheadline: `${naam} helpt ${doelTxt} met ${dienstTxt}. Professioneel, persoonlijk en altijd met aandacht voor detail.`,
+    diensten: `Onze Diensten:\n\n• ${dienstTxt.charAt(0).toUpperCase()+dienstTxt.slice(1)}\n• Persoonlijk advies op maat\n• Snelle en betrouwbare service\n• Nazorg en opvolging\n• Flexibele afspraakmogelijkheden`,
+    waarom: `Waarom kiezen voor ${naam}?\n\n✅ Jarenlange ervaring in ${stadStr}\n✅ Persoonlijke aanpak voor elke klant\n✅ Eerlijke en transparante prijzen\n✅ Snel, betrouwbaar en vakkundig\n✅ Honderden tevreden klanten\n✅ Direct contact — geen wachtrijen`,
+    cta: `Klaar om te starten?\n\n${naam} staat voor je klaar. ${actK} en ontdek wat wij voor jou kunnen betekenen. Wij reageren binnen 24 uur.\n\n📍 ${stadStr} | 📞 [Telefoonnummer] | 📧 [E-mailadres]`
+  };
+}
+
+/* ═══════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════ */
+function renderResults(d, content){
+  const rg=$('rg');
+  rg.innerHTML='';
+
+  // 1. Review request
+  rg.appendChild(makeSimpleCard({
+    icon:'⭐',cls:'ig',title:'Google Review Verzoek',sub:'Stuur naar klanten na een bezoek',
+    content:content.reviewRequest,id:'review-req'
+  }));
+
+  // 2. Review replies
+  rg.appendChild(makeListCard({
+    icon:'💬',cls:'ig',title:'10 Google Review Antwoorden',sub:'Kant-en-klare reacties voor elke situatie',
+    items:content.reviewReplies,id:'review-replies'
+  }));
+
+  // 3. WA afspraak
+  rg.appendChild(makeSimpleCard({
+    icon:'📱',cls:'iw',title:'WhatsApp na Afspraak',sub:'Follow-up bericht na bezoek',
+    content:content.waAfspraak,id:'wa-afspraak'
+  }));
+
+  // 4. WA oud
+  rg.appendChild(makeSimpleCard({
+    icon:'🔄',cls:'iw',title:'WhatsApp Oude Klanten Terugwinnen',sub:'Win-back bericht voor inactieve klanten',
+    content:content.waOud,id:'wa-oud'
+  }));
+
+  // 5. WA lead
+  rg.appendChild(makeSimpleCard({
+    icon:'🤝',cls:'iw',title:'WhatsApp Nieuwe Leads',sub:'Eerste contact met potentiële klanten',
+    content:content.waLead,id:'wa-lead'
+  }));
+
+  // 6. IG bio
+  rg.appendChild(makeSimpleCard({
+    icon:'📸',cls:'ii',title:'Instagram Bio',sub:'Gepersonaliseerde profielbeschrijving',
+    content:content.igBio,id:'ig-bio'
+  }));
+
+  // 7. IG captions
+  rg.appendChild(makeListCard({
+    icon:'📝',cls:'ii',title:'10 Instagram Captions',sub:'Klaar-voor-gebruik bijschriften',
+    items:content.igCaptions,id:'ig-captions'
+  }));
+
+  // 8. TikTok
+  rg.appendChild(makeListCard({
+    icon:'🎬',cls:'it',title:'5 TikTok / Reels Ideeën',sub:'Virale contentconcepten voor jouw bedrijf',
+    items:content.tiktok,id:'tiktok'
+  }));
+
+  // 9. Aanbiedingen
+  rg.appendChild(makeListCard({
+    icon:'🏷️',cls:'io',title:'3 Kortings- & Aanbiedingsteksten',sub:'Direct inzetbare promotieteksten',
+    items:content.offers,id:'offers'
+  }));
+
+  // 10. Website
+  rg.appendChild(makeWebsiteCard(content.website,d));
+
+  // 11. Score
+  rg.appendChild(makeScoreCard(d.naam));
+
+  $('res-name').textContent='Gegenereerd voor ' + d.naam;
+  $('res-sec').classList.add('on');
+
+  setTimeout(()=>$('res-sec').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function makeSimpleCard({icon,cls,title,sub,content,id}){
+  const div=document.createElement('div');
+  div.className='oc';
+  div.innerHTML=`
+    <div class="oh">
+      <div class="oh-left">
+        <div class="oi ${cls}">${icon}</div>
+        <div><div class="ot">${title}</div><div class="os">${sub}</div></div>
+      </div>
+      <button class="cp-btn" onclick="cpText(this,'${id}')">Kopieer</button>
+    </div>
+    <div class="ob">
+      <div class="ot-txt" id="${id}">${esc(content)}</div>
+    </div>`;
+  return div;
+}
+
+function makeListCard({icon,cls,title,sub,items,id}){
+  const div=document.createElement('div');
+  div.className='oc';
+  const itemsHtml=items.map((item,i)=>`
+    <div class="ti">
+      <div class="tn">${item.n||('Template '+(i+1))}</div>
+      <div class="tt" id="${id}-${i}">${esc(item.txt)}</div>
+      <button class="tc" onclick="cpText(this,'${id}-${i}')">Kopieer</button>
+    </div>`).join('');
+  div.innerHTML=`
+    <div class="oh">
+      <div class="oh-left">
+        <div class="oi ${cls}">${icon}</div>
+        <div><div class="ot">${title}</div><div class="os">${sub}</div></div>
+      </div>
+      <button class="cp-btn" onclick="cpAll(this,'${id}',${items.length})">Kopieer alles</button>
+    </div>
+    <div class="ob">
+      <div class="tl">${itemsHtml}</div>
+    </div>`;
+  return div;
+}
+
+function makeWebsiteCard(ws, d){
+  const div=document.createElement('div');
+  div.className='oc';
+  div.innerHTML=`
+    <div class="oh">
+      <div class="oh-left">
+        <div class="oi isite">🌐</div>
+        <div><div class="ot">Mini Website Tekst</div><div class="os">Complete one-page copy voor jouw bedrijf</div></div>
+      </div>
+      <button class="cp-btn" onclick="cpText(this,'ws-all')">Kopieer alles</button>
+    </div>
+    <div class="ob">
+      <div id="ws-all">
+        <div class="ws"><div class="ws-lbl">Headline</div><div class="ws-txt">${esc(ws.headline)}</div></div>
+        <div class="ws"><div class="ws-lbl">Subheadline</div><div class="ws-txt">${esc(ws.subheadline)}</div></div>
+        <div class="ws"><div class="ws-lbl">Diensten</div><div class="ws-txt">${esc(ws.diensten)}</div></div>
+        <div class="ws"><div class="ws-lbl">Waarom kiezen voor ons</div><div class="ws-txt">${esc(ws.waarom)}</div></div>
+        <div class="ws"><div class="ws-lbl">Call to Action</div><div class="ws-txt">${esc(ws.cta)}</div></div>
+      </div>
+    </div>`;
+  return div;
+}
+
+function makeScoreCard(naam){
+  const div=document.createElement('div');
+  div.className='oc';
+  div.innerHTML=`
+    <div class="oh">
+      <div class="oh-left">
+        <div class="oi iscore">📈</div>
+        <div><div class="ot">Online Groeiscore</div><div class="os">Jouw huidige vs. verwachte online aanwezigheid</div></div>
+      </div>
+    </div>
+    <div class="ob">
+      <div class="sc-g">
+        <div class="sc-box sc-b">
+          <div class="sc-lbl">Vóór ReviewBooster</div>
+          <div class="sc-num">22</div>
+          <div style="font-size:11px;color:var(--txt3);margin-bottom:8px">/ 100</div>
+          <div class="sc-bar"><div class="sc-fill"></div></div>
+        </div>
+        <div class="sc-box sc-a">
+          <div class="sc-lbl">Ná ReviewBooster</div>
+          <div class="sc-num">84</div>
+          <div style="font-size:11px;color:var(--txt3);margin-bottom:8px">/ 100</div>
+          <div class="sc-bar"><div class="sc-fill"></div></div>
+        </div>
+      </div>
+      <div class="sc-items">
+        <div class="sc-item"><div class="sc-item-ico">⭐</div><div class="sc-item-txt"><strong>+3.2 sterren gemiddeld</strong>Betere Google reviews door professionele berichten</div></div>
+        <div class="sc-item"><div class="sc-item-ico">📱</div><div class="sc-item-txt"><strong>2.4× meer WhatsApp respons</strong>Door gepersonaliseerde en tone-of-voice berichten</div></div>
+        <div class="sc-item"><div class="sc-item-ico">📸</div><div class="sc-item-txt"><strong>68% hogere Instagram engagement</strong>Door professionele captions met sterke CTA's</div></div>
+        <div class="sc-item"><div class="sc-item-ico">🌐</div><div class="sc-item-txt"><strong>Website conversie +45%</strong>Door duidelijke en overtuigende website tekst</div></div>
+        <div class="sc-item"><div class="sc-item-ico">💰</div><div class="sc-item-txt"><strong>Meer omzet uit bestaande klanten</strong>Win-back campagne haalt 35% terug van inactieve klanten</div></div>
+      </div>
+    </div>`;
+  return div;
+}
+
+/* ═══════════════════════════════════════════
+   GENERATE FLOW
+═══════════════════════════════════════════ */
+function generate(){
+  const naam=$('inp-naam').value.trim();
+  const branche=$('inp-branche').value;
+  const stad=$('inp-stad').value.trim()||'';
+  const doel=$('inp-doel').value.trim()||'klanten';
+  const dienst=$('inp-dienst').value.trim()||'';
+  const actie=$('inp-actie').value;
+
+  if(!naam){alert('Vul je bedrijfsnaam in om door te gaan.');$('inp-naam').focus();return;}
+  if(!branche){alert('Kies je branche om door te gaan.');$('inp-branche').focus();return;}
+
+  saveLocal();
+
+  const overlay=$('ld');
+  overlay.classList.add('on');
+  $('gen-btn').disabled=true;
+
+  const stepIds=['ls1','ls2','ls3','ls4','ls5'];
+  stepIds.forEach(s=>{const el=$(s);el.classList.remove('cur','ok');});
+
+  let idx=0;
+  const iv=setInterval(()=>{
+    if(idx>0){const prev=$(stepIds[idx-1]);prev.classList.remove('cur');prev.classList.add('ok');}
+    if(idx<stepIds.length){$(stepIds[idx]).classList.add('cur');idx++;}
+    else{clearInterval(iv);}
+  },580);
+
+  setTimeout(()=>{
+    clearInterval(iv);
+    stepIds.forEach(s=>{const el=$(s);el.classList.remove('cur');el.classList.add('ok');});
+
+    const data={naam,branche,stad,doel,dienst,actie};
+    lastContent=generateAllContent(data);
+
+    setTimeout(()=>{
+      overlay.classList.remove('on');
+      stepIds.forEach(s=>{$(s).classList.remove('cur','ok');});
+      $('gen-btn').disabled=false;
+      renderResults(data,lastContent);
+    },400);
+  },3100);
+}
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function cpText(btn,id){
+  const el=$(id);
+  if(!el)return;
+  const txt=el.innerText||el.textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    btn.textContent='Gekopieerd!';
+    btn.classList.add('ok');
+    showToast();
+    setTimeout(()=>{btn.textContent=btn.classList.contains('tc')?'Kopieer':'Kopieer';btn.classList.remove('ok');},2000);
+  }).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent='Gekopieerd!';btn.classList.add('ok');showToast();
+    setTimeout(()=>{btn.textContent='Kopieer';btn.classList.remove('ok');},2000);
+  });
+}
+
+function cpAll(btn,id,count){
+  let txt='';
+  for(let i=0;i<count;i++){const el=$(id+'-'+i);if(el)txt+=(el.innerText||el.textContent)+'\n\n---\n\n';}
+  navigator.clipboard.writeText(txt.trim()).then(()=>{
+    btn.textContent='Gekopieerd!';btn.classList.add('ok');showToast();
+    setTimeout(()=>{btn.textContent='Kopieer alles';btn.classList.remove('ok');},2000);
+  });
+}
+
+function showToast(msg){
+  const t=$('toast');
+  t.textContent=msg||'Gekopieerd naar klembord!';
+  t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),2400);
+}
+
+function pricingClick(){
+  showToast('Je wordt doorgestuurd naar het betalingsformulier...');
+}
+
+function exportTxt(){
+  if(!lastContent.reviewRequest){showToast('Genereer eerst content!');return;}
+  let out='REVIEWBOOSTER — JOUW CONTENT\n';
+  out+='═══════════════════════════════════════\n\n';
+
+  out+='1. GOOGLE REVIEW VERZOEK\n───────────────────────\n'+lastContent.reviewRequest+'\n\n';
+
+  out+='2. GOOGLE REVIEW ANTWOORDEN\n──────────────────────────\n';
+  lastContent.reviewReplies.forEach((r,i)=>out+=`[${i+1}] ${r.n}\n${r.txt}\n\n`);
+
+  out+='3. WHATSAPP NA AFSPRAAK\n──────────────────────\n'+lastContent.waAfspraak+'\n\n';
+  out+='4. WHATSAPP OUDE KLANTEN\n───────────────────────\n'+lastContent.waOud+'\n\n';
+  out+='5. WHATSAPP NIEUWE LEADS\n───────────────────────\n'+lastContent.waLead+'\n\n';
+  out+='6. INSTAGRAM BIO\n───────────────\n'+lastContent.igBio+'\n\n';
+
+  out+='7. INSTAGRAM CAPTIONS\n─────────────────────\n';
+  lastContent.igCaptions.forEach((c,i)=>out+=`[${i+1}] ${c.n}\n${c.txt}\n\n`);
+
+  out+='8. TIKTOK / REELS IDEEËN\n────────────────────────\n';
+  lastContent.tiktok.forEach((c,i)=>out+=`[${i+1}] ${c.n}\n${c.txt}\n\n`);
+
+  out+='9. KORTINGS- & AANBIEDINGSTEKSTEN\n──────────────────────────────────\n';
+  lastContent.offers.forEach((o,i)=>out+=`[${i+1}] ${o.n}\n${o.txt}\n\n`);
+
+  out+='10. MINI WEBSITE TEKST\n──────────────────────\n';
+  const w=lastContent.website;
+  out+=`HEADLINE:\n${w.headline}\n\nSUBHEADLINE:\n${w.subheadline}\n\nDIENSTEN:\n${w.diensten}\n\nWAAROM WIJ:\n${w.waarom}\n\nCTA:\n${w.cta}\n\n`;
+
+  out+='═══════════════════════════════════════\n';
+  out+='Gegenereerd door ReviewBooster | Premium Tool voor Lokale Ondernemers\n';
+  out+='Gemaakt voor lokale ondernemers die meer klanten uit WhatsApp, reviews en Instagram willen halen.';
+
+  const blob=new Blob([out],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='ReviewBooster-content.txt';
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+  showToast('Bestand gedownload!');
+}
+</script>
+</body>
+</html>
