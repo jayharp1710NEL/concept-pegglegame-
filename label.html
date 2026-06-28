@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0f">
+<title>LABELCRAFT — Music Label Tycoon</title>
+<style>
+/* ============================================================
+   LABELCRAFT — single-file music label tycoon
+   Visual identity: sleek dark "music-industry app".
+   Charcoal/ink base, electric magenta→violet accent, gold for prestige.
+   ============================================================ */
+:root{
+  --bg:#08080c;
+  --bg2:#0e0e16;
+  --panel:#15151f;
+  --panel2:#1c1c2a;
+  --panel3:#24243440;
+  --line:#2a2a3a;
+  --line2:#36364a;
+  --txt:#f2f2f7;
+  --txt2:#a6a6bb;
+  --txt3:#6c6c84;
+  --acc:#ff2d9b;     /* electric magenta */
+  --acc2:#9b5cff;    /* violet */
+  --acc3:#00e0c6;    /* teal pop */
+  --gold:#ffcb45;
+  --good:#3ddc84;
+  --bad:#ff5470;
+  --warn:#ffb648;
+  --r:16px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);overscroll-behavior:none;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--txt);
+  -webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+  background:
+    radial-gradient(120% 60% at 50% -10%, #1a0f2e 0%, transparent 55%),
+    radial-gradient(100% 50% at 100% 0%, #2a0f24 0%, transparent 50%),
+    var(--bg);
+  background-attachment:fixed;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+.hidden{display:none !important;}
+
+/* ---------- App shell ---------- */
+#app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto;position:relative;}
+
+/* ---------- HUD ---------- */
+#hud{
+  position:sticky;top:0;z-index:40;
+  padding:calc(var(--safe-t) + 8px) 12px 8px;
+  background:linear-gradient(180deg, rgba(8,8,12,.96), rgba(8,8,12,.78));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.hud-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.hud-label{display:flex;flex-direction:column;line-height:1.05;min-width:0;}
+.hud-label .lname{font-weight:800;font-size:15px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hud-label .ltier{font-size:10px;color:var(--acc2);font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.hud-week{display:flex;align-items:center;gap:8px;}
+.weekpill{font-size:11px;color:var(--txt2);background:var(--panel);border:1px solid var(--line);padding:4px 9px;border-radius:20px;font-weight:700;white-space:nowrap;}
+.hud-stats{display:flex;gap:6px;margin-top:8px;}
+.stat{flex:1;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:12px;padding:7px 8px;min-width:0;}
+.stat .k{font-size:9px;text-transform:uppercase;letter-spacing:.6px;color:var(--txt3);font-weight:700;}
+.stat .v{font-size:15px;font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat.cash .v{color:var(--good);}
+.stat.burn .v{color:var(--bad);}
+.stat.pres .v{color:var(--gold);}
+
+/* advance week button */
+#advanceBtn{
+  flex:0 0 auto;background:linear-gradient(135deg,var(--acc),var(--acc2));
+  color:#fff;font-weight:800;font-size:12px;padding:8px 14px;border-radius:12px;
+  box-shadow:0 4px 16px rgba(255,45,155,.35);letter-spacing:.4px;
+  display:flex;align-items:center;gap:6px;
+}
+#advanceBtn:active{transform:scale(.96);}
+#advanceBtn.busy{opacity:.5;}
+
+/* ---------- Main scroll area ---------- */
+#main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 96px;}
+.screen{animation:fade .28s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+.scr-head{display:flex;align-items:flex-end;justify-content:space-between;margin:2px 2px 12px;}
+.scr-head h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.3px;}
+.scr-head .sub{font-size:11px;color:var(--txt3);font-weight:600;}
+
+/* ---------- Generic cards ---------- */
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px;position:relative;overflow:hidden;}
+.card.tap{transition:transform .12s,border-color .12s;}
+.card.tap:active{transform:scale(.985);border-color:var(--line2);}
+.row{display:flex;align-items:center;gap:10px;}
+.spread{justify-content:space-between;}
+.muted{color:var(--txt2);}
+.tiny{font-size:11px;}
+.dim{color:var(--txt3);}
+.center{text-align:center;}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;}
+.pill.g{background:rgba(61,220,132,.14);color:var(--good);}
+.pill.b{background:rgba(255,84,112,.14);color:var(--bad);}
+.pill.v{background:rgba(155,92,255,.16);color:var(--acc2);}
+.pill.a{background:rgba(255,45,155,.16);color:var(--acc);}
+.pill.gold{background:rgba(255,203,69,.16);color:var(--gold);}
+.pill.t{background:rgba(0,224,198,.14);color:var(--acc3);}
+.pill.n{background:var(--panel2);color:var(--txt2);}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--panel2);border:1px solid var(--line2);color:var(--txt);font-weight:700;font-size:13px;padding:11px 14px;border-radius:12px;transition:transform .1s,filter .1s;text-align:center;}
+.btn:active{transform:scale(.97);}
+.btn.full{width:100%;}
+.btn.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));border:none;color:#fff;box-shadow:0 4px 14px rgba(255,45,155,.3);}
+.btn.gold{background:linear-gradient(135deg,#ffcb45,#ff9f1c);border:none;color:#2a1800;}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--txt2);}
+.btn.sm{padding:8px 11px;font-size:12px;border-radius:10px;}
+.btn:disabled{opacity:.4;}
+.btn-row{display:flex;gap:8px;}
+.btn-row>*{flex:1;}
+
+/* ---------- Stat bars ---------- */
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px;}
+.bar{}
+.bar .bl{display:flex;justify-content:space-between;font-size:10px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
+.bar .bl b{color:var(--txt);font-size:11px;}
+.track{height:6px;background:#000;border-radius:6px;overflow:hidden;}
+.fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .5s cubic-bezier(.2,.8,.2,1);}
+.fill.mood{background:linear-gradient(90deg,#ff9f1c,#3ddc84);}
+.fill.energy{background:linear-gradient(90deg,#00e0c6,#9b5cff);}
+.fill.hype{background:linear-gradient(90deg,#ff2d9b,#ffcb45);}
+
+/* ---------- Artist card / trading card ---------- */
+.artist-card{display:flex;gap:12px;align-items:center;}
+.portrait{flex:0 0 auto;width:62px;height:62px;border-radius:14px;overflow:hidden;border:1.5px solid var(--line2);background:#000;position:relative;}
+.portrait svg{width:100%;height:100%;display:block;}
+.portrait.lg{width:96px;height:96px;border-radius:18px;}
+.ac-info{min-width:0;flex:1;}
+.ac-info .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ac-info .gn{font-size:11px;color:var(--acc2);font-weight:700;}
+.traits{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+.trait{font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--panel2);color:var(--txt2);border:1px solid var(--line);text-transform:uppercase;letter-spacing:.3px;}
+.lvlbadge{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.7);color:var(--gold);font-size:9px;font-weight:900;padding:2px 5px;border-radius:6px;border:1px solid rgba(255,203,69,.4);}
+.fanbadge{font-size:10px;color:var(--txt2);font-weight:700;}
+
+/* rarity glow */
+.rar-1{box-shadow:none;}
+.rar-2{box-shadow:0 0 0 1px var(--acc3) inset;}
+.rar-3{box-shadow:0 0 0 1px var(--acc2) inset, 0 0 14px rgba(155,92,255,.25);}
+.rar-4{box-shadow:0 0 0 1.5px var(--gold) inset, 0 0 18px rgba(255,203,69,.3);}
+
+/* ---------- Chart ladder ---------- */
+.chart-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;margin-bottom:5px;background:var(--panel);border:1px solid var(--line);}
+.chart-row.me{background:linear-gradient(90deg,rgba(255,45,155,.14),var(--panel));border-color:rgba(255,45,155,.4);}
+.chart-row .pos{flex:0 0 30px;text-align:center;font-weight:900;font-size:16px;}
+.chart-row .pos.top{color:var(--gold);}
+.chart-row .meta{min-width:0;flex:1;}
+.chart-row .meta .t{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chart-row .meta .a{font-size:11px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chart-row .mv{font-size:11px;font-weight:800;flex:0 0 auto;text-align:right;min-width:42px;}
+.mv.up{color:var(--good);} .mv.down{color:var(--bad);} .mv.same{color:var(--txt3);} .mv.new{color:var(--acc3);}
+.chart-row .str{font-size:10px;color:var(--txt3);font-weight:700;}
+
+/* ---------- Sparkline ---------- */
+.spark{display:block;width:100%;height:34px;}
+
+/* ---------- Segmented / option pickers ---------- */
+.seg{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:10px;flex-wrap:wrap;}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:12px;font-weight:700;color:var(--txt2);white-space:nowrap;min-width:fit-content;}
+.seg button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;}
+.opt{border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:8px;transition:border-color .12s,background .12s;}
+.opt.on{border-color:var(--acc);background:rgba(255,45,155,.08);}
+.opt .ot{font-weight:800;font-size:13px;}
+.opt .od{font-size:11px;color:var(--txt2);margin-top:3px;line-height:1.35;}
+.opt .oc{font-size:11px;font-weight:800;margin-top:5px;}
+
+/* ---------- Modal ---------- */
+#modalWrap{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;}
+#modalWrap.show{display:flex;}
+.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .2s;}
+.modal{position:relative;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,var(--panel2),var(--bg2));border:1px solid var(--line2);
+  border-radius:22px 22px 0 0;padding:18px 16px calc(20px + var(--safe-b));
+  box-shadow:0 -10px 50px rgba(0,0,0,.6);animation:slideup .3s cubic-bezier(.2,.85,.25,1);}
+@keyframes slideup{from{transform:translateY(100%);}to{transform:none;}}
+.modal h3{margin:0 0 4px;font-size:19px;font-weight:900;}
+.modal .mclose{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);color:var(--txt2);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.grab{width:38px;height:4px;background:var(--line2);border-radius:4px;margin:-6px auto 12px;}
+
+/* ---------- Event modal ---------- */
+.event-icon{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:10px;}
+.choice{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:12px 13px;margin-bottom:8px;transition:transform .1s,border-color .1s;}
+.choice:active{transform:scale(.98);}
+.choice .ct{font-weight:800;font-size:13px;}
+.choice .cd{font-size:11px;color:var(--txt2);margin-top:3px;line-height:1.35;}
+
+/* ---------- Tab bar ---------- */
+#tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:560px;margin:0 auto;
+  display:flex;justify-content:space-around;
+  padding:6px 4px calc(6px + var(--safe-b));
+  background:linear-gradient(180deg,rgba(14,14,22,.82),rgba(8,8,12,.98));
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;color:var(--txt3);position:relative;}
+.tab svg{width:22px;height:22px;}
+.tab .tl{font-size:9px;font-weight:800;letter-spacing:.2px;}
+.tab.on{color:var(--acc);}
+.tab.on svg{filter:drop-shadow(0 0 6px rgba(255,45,155,.5));}
+.tab .dot{position:absolute;top:3px;right:50%;margin-right:-16px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);display:none;}
+.tab.alert .dot{display:block;animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:.6;}}
+
+/* ---------- Toast ---------- */
+#toasts{position:fixed;top:calc(var(--safe-t) + 86px);left:0;right:0;z-index:200;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;}
+.toast{background:rgba(20,20,30,.96);border:1px solid var(--line2);color:var(--txt);padding:9px 15px;border-radius:30px;font-size:12.5px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:toastin .3s,toastout .3s 2.4s forwards;max-width:90%;}
+.toast.good{border-color:rgba(61,220,132,.5);} .toast.bad{border-color:rgba(255,84,112,.5);} .toast.gold{border-color:rgba(255,203,69,.5);color:var(--gold);}
+@keyframes toastin{from{transform:translateY(-12px);opacity:0;}}
+@keyframes toastout{to{transform:translateY(-12px);opacity:0;}}
+
+/* ---------- Big celebration overlay ---------- */
+#fx{position:fixed;inset:0;z-index:300;pointer-events:none;display:flex;align-items:center;justify-content:center;}
+.fxcard{background:linear-gradient(160deg,#1a0f2e,#0e0e16);border:1.5px solid var(--gold);border-radius:24px;padding:26px 28px;text-align:center;box-shadow:0 0 60px rgba(255,203,69,.4);animation:pop .5s cubic-bezier(.2,1.4,.4,1);max-width:80%;}
+.fxcard .fxt{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gold);}
+.fxcard .fxb{font-size:26px;font-weight:900;margin:6px 0;line-height:1.1;}
+.fxcard .fxs{font-size:13px;color:var(--txt2);font-weight:600;}
+@keyframes pop{from{transform:scale(.7);opacity:0;}}
+.confetti{position:absolute;width:9px;height:14px;top:-20px;border-radius:2px;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.7;}}
+
+/* ---------- Misc ---------- */
+.divider{height:1px;background:var(--line);margin:12px 0;}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid var(--line);}
+.kv:last-child{border-bottom:none;}
+.kv .kk{color:var(--txt2);font-weight:600;}
+.kv .vv{font-weight:800;}
+.empty{text-align:center;color:var(--txt3);font-size:13px;padding:30px 16px;line-height:1.5;}
+.hl{color:var(--acc);font-weight:800;}
+.hlg{color:var(--good);font-weight:800;}
+.hlb{color:var(--bad);font-weight:800;}
+.hlgold{color:var(--gold);font-weight:800;}
+.goal-card{background:linear-gradient(120deg,rgba(155,92,255,.1),var(--panel));border:1px solid rgba(155,92,255,.3);}
+.ach{display:inline-flex;flex-direction:column;align-items:center;gap:3px;width:72px;text-align:center;opacity:.35;}
+.ach.got{opacity:1;}
+.ach .ai{width:46px;height:46px;border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid var(--line2);}
+.ach.got .ai{background:linear-gradient(135deg,rgba(255,203,69,.2),var(--panel2));border-color:var(--gold);}
+.ach .an{font-size:9px;font-weight:700;color:var(--txt2);line-height:1.1;}
+.log-line{font-size:11px;color:var(--txt2);padding:3px 0;border-bottom:1px solid var(--line);line-height:1.35;}
+.log-line .lw{color:var(--txt3);font-weight:700;}
+select,input[type=text]{font-family:inherit;background:var(--bg2);border:1px solid var(--line2);color:var(--txt);border-radius:10px;padding:10px;font-size:14px;width:100%;}
+textarea{font-family:monospace;background:var(--bg2);border:1px solid var(--line2);color:var(--txt);border-radius:10px;padding:10px;font-size:11px;width:100%;resize:vertical;}
+.dept{display:flex;gap:12px;align-items:center;}
+.dept .dico{width:46px;height:46px;flex:0 0 auto;border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid var(--line2);}
+.lvl-dots{display:flex;gap:3px;margin-top:4px;}
+.lvl-dots i{width:14px;height:5px;border-radius:3px;background:var(--line2);}
+.lvl-dots i.on{background:linear-gradient(90deg,var(--acc),var(--acc2));}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-label">
+        <span class="lname" id="hudName">—</span>
+        <span class="ltier" id="hudTier">—</span>
+      </div>
+      <div class="hud-week">
+        <span class="weekpill" id="hudWeek">Wk 1</span>
+        <button id="advanceBtn">NEXT WEEK ▸</button>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat cash"><div class="k">Cash</div><div class="v" id="hudCash">$0</div></div>
+      <div class="stat burn"><div class="k">Wk Burn</div><div class="v" id="hudBurn">$0</div></div>
+      <div class="stat pres"><div class="k">Prestige</div><div class="v" id="hudPres">0</div></div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div id="main"></div>
+</div>
+
+<!-- Tab bar -->
+<nav id="tabs"></nav>
+
+<!-- Modal -->
+<div id="modalWrap"><div class="modal-bg"></div><div class="modal" id="modal"></div></div>
+<div id="toasts"></div>
+<div id="fx" class="hidden"></div>
+
+<script>
+"use strict";
+/* ================================================================
+   LABELCRAFT  — Music Label Tycoon
+   Single file. Vanilla JS. No deps. Offline. localStorage save.
+   ================================================================
+   Code map:
+     CONFIG ............ all tunable balance values
+     UTIL .............. rng, formatting, dom helpers
+     DATA .............. name pools, genres, traits, producers, events
+     PORTRAIT .......... procedural inline-SVG artist faces
+     GEN ............... artist / rival / chart generation
+     STATE ............. game state + save/load/offline
+     SYSTEMS ........... week tick: production, charts, economy, AI, awards
+     UI ................ screens + render + interactions
+   ================================================================ */
+
+/* ====================== CONFIG ====================== */
+const CONFIG = {
+  version: 7,
+  saveKey: "labelcraft_save_v7",
+  autosaveMs: 4000,
+
+  startCash: 12000,
+  startPrestige: 0,
+
+  // economy
+  studioRentBase: 220,          // weekly, scales with studio level
+  staffSalaryPerLevel: 140,     // each dept level adds weekly cost
+  revenuePerStream: 0.0042,     // $ per stream paid to label
+  offlineCapHours: 12,          // max hours of offline progress credited
+  offlineWeekHours: 0,          // (we credit passive income, not auto-weeks)
+  passiveStreamShare: 0.18,     // fraction of last-week streams earned per offline tick basis
+
+  // artists
+  maxRosterByTier: [3, 5, 7, 10, 14],
+  scoutRefreshCost: 250,
+  freeAgentCount: 5,
+  signBaseBidChance: 0.45,      // chance rival contests a hot prospect
+
+  moodDrainPerProject: 16,
+  energyDrainPerProject: 22,
+  restRecover: 34,
+  lowMoodLeaveThreshold: 14,    // below this, leave risk rises
+  xpPerRelease: 28,
+  xpPerChartWeek: 6,
+  levelXp: 100,                 // xp per level (scales)
+
+  // releases / production
+  singleWeeks: 1,
+  albumWeeks: 3,
+  albumStreamMult: 2.4,         // albums earn more but cost more
+  marketingTiers: [0, 1500, 5000, 14000],
+
+  budgetTiers: [
+    {name:"Garage",   cost:600,   qMult:0.78, risk:0.10, label:"Cheap & cheerful"},
+    {name:"Standard", cost:2200,  qMult:1.00, risk:0.06, label:"Solid production"},
+    {name:"Premium",  cost:6500,  qMult:1.18, risk:0.05, label:"Pro polish"},
+    {name:"Blockbuster",cost:18000,qMult:1.40, risk:0.04, label:"No expense spared"},
+  ],
+  strategies: {
+    radio:   {name:"Radio-Friendly", fw:1.0,  decay:0.62, ceil:1.0,  vary:0.10, crit:0.9, desc:"Steady, dependable. Lower ceiling, gentle decay."},
+    experimental:{name:"Experimental", fw:0.82, decay:0.70, ceil:1.7, vary:0.42, crit:1.6, desc:"High variance. Can flop or smash. Loved by critics & awards."},
+    viral:   {name:"Viral-Bait", fw:1.7,  decay:0.42, ceil:1.25, vary:0.30, crit:0.6, desc:"Huge first week, fast burnout. TikTok energy."},
+  },
+
+  // streams model
+  baseStreamUnit: 9000,         // scaling unit for first-week streams
+  qualityExp: 2.05,             // quality curve steepness
+  hypeWeight: 0.55,
+  fanbaseStreamFactor: 0.9,     // streams from existing fans
+  chartDropoff: 1200,           // weekly streams below this -> off chart
+  chartSize: 100,
+
+  // chart payouts
+  no1Bonus: 9000, no1Prestige: 6,
+  top10Bonus: 2600, top10Prestige: 2,
+  top40Prestige: 1,
+
+  // trends
+  trendDrift: 0.06,             // how fast genre popularity moves
+  trendMin: 0.45, trendMax: 1.75,
+
+  // rivals
+  rivalCount: 5,
+  rivalReleaseChance: 0.7,      // per rival per week
+
+  // tiers: prestige needed to advance
+  tiers: [
+    {name:"Bedroom Indie", pres:0,   roster:3,  perk:"It all starts here."},
+    {name:"Boutique Label",pres:60,  roster:5,  perk:"Unlock A&R department & albums get cheaper."},
+    {name:"Rising House",  pres:220, roster:7,  perk:"Bigger artists return your calls. Unlock PR crisis team."},
+    {name:"Major Player",  pres:600, roster:10, perk:"Megastar free agents appear. Analytics unlocked."},
+    {name:"Industry Titan",pres:1500,roster:14, perk:"You ARE the industry. Everything unlocked."},
+  ],
+
+  // departments: each level cost + effect, max 5
+  deptMax: 5,
+  deptCostBase: {studio:3000, anr:2500, marketing:2800, pr:2400, analytics:3200},
+  deptCostGrowth: 1.85,
+
+  // awards
+  awardsWeek: 50,               // week within the year awards happen (year = 52 wks)
+  weeksPerYear: 52,
+
+  eventBaseChance: 0.55,        // chance of a narrative event per week (when artists exist)
+};
+
+/* ====================== UTIL ====================== */
+const U = {
+  // seeded-ish rng (Mulberry32) so saves are deterministic per seed
+  seed: Math.floor(Math.random()*1e9),
+  rnd(){ // returns 0..1
+    let t = (this.seed += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  },
+  rng(a,b){ return a + this.rnd()*(b-a); },
+  rint(a,b){ return Math.floor(this.rng(a,b+1)); },
+  pick(arr){ return arr[Math.floor(this.rnd()*arr.length)]; },
+  pickN(arr,n){ const c=[...arr],o=[]; while(o.length<n&&c.length){ o.push(c.splice(Math.floor(this.rnd()*c.length),1)[0]); } return o; },
+  chance(p){ return this.rnd()<p; },
+  clamp(v,a,b){ return Math.max(a,Math.min(b,v)); },
+  id(){ return Date.now().toString(36)+Math.floor(this.rnd()*1e6).toString(36); },
+  // abbreviate big numbers: K M B T then aa ab...
+  abbr(n){
+    n = Math.round(n);
+    if(Math.abs(n)<1000) return ""+n;
+    const units=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+    let u=0, v=Math.abs(n);
+    while(v>=1000 && u<units.length-1){ v/=1000; u++; }
+    let s=v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v).toString();
+    s=s.replace(/\.?0+$/,"");
+    return (n<0?"-":"")+s+units[u];
+  },
+  money(n){ return "$"+this.abbr(n); },
+  // dom
+  el(sel){ return document.querySelector(sel); },
+  h(tag,cls,html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; },
+  esc(s){ return (""+s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); },
+};
+
+/* ====================== DATA ====================== */
+const DATA = {
+  genres: ["Pop","Hip-Hop","R&B","Indie Rock","Electronic","Country","Latin","K-Pop","Afrobeats","Bedroom Pop","Drill","Hyperpop"],
+
+  firstNames: ["Aria","Zane","Luna","Kai","Nova","Jett","Sable","Cлеo","Remy","Indie","Phoenix","Skye","Dex","Mira","Onyx","Vega","Lux","Echo","Cass","Ryder","Nyx","Juno","Blaze","Wren","Cyra","Axel","Lila","Tate","Rune","Suki","Milo","Iris","Bex","Cole","Faye","Zephyr","Halo","Drew","Sol","Mae","Kingston","Saint","River","Ash","Velvet","Neo","Cleo","Dove","Reign","Jax"],
+  lastNames: ["Vale","Sterling","Cross","Knight","Frost","Wilde","Rey","Monroe","Steele","Vox","Ramirez","Okafor","Kim","Sato","Laurent","Adebayo","Castellano","Nakamura","Mercer","Ash","Lennox","Hart","Quinn","Soto","Bloom","Ridley","Pierce","Maddox","Sloane","Rivera","Voss","Halliday","Stone","Marlowe","Kingsley","Nyong","Dela Cruz","Petrova","Saint","Lux"],
+  monikers: ["", "", "", "Lil ", "Yung ", "DJ ", "MC ", "King ", "Saint ", "Baby "],
+  oneNameOdds: 0.35,
+
+  labelPrefix: ["Neon","Velvet","Midnight","Golden","Crystal","Echo","Static","Aurora","Vapor","Iron","Royal","Wild","Cosmic","Obsidian","Pulse","Phantom","Glass","Riot","Lush","Halo"],
+  labelSuffix: ["Records","Sound","Music Group","Collective","Recordings","Tapes","Audio","House","Wax","Studios","Entertainment","Frequency"],
+
+  // traits: each has hooks read by systems
+  traits: {
+    Perfectionist:{ico:"◆",desc:"Releases take +1 week but quality +14",col:"v"},
+    Diva:{ico:"★",desc:"Mood drains 60% faster, but star ceiling is huge",col:"a"},
+    Workaholic:{ico:"⚡",desc:"Energy drains 35% slower",col:"t"},
+    "One-Hit Wonder":{ico:"☄",desc:"First hit is massive, later releases fade",col:"gold"},
+    "Slow Burner":{ico:"🜂",desc:"Slow start but releases decay far slower",col:"t"},
+    "Industry Darling":{ico:"♕",desc:"+critical & awards favor, extra prestige",col:"gold"},
+    Chameleon:{ico:"◑",desc:"No genre/trend penalty — fits any sound",col:"v"},
+    "Social Butterfly":{ico:"❀",desc:"Charisma boosts hype generation a lot",col:"a"},
+    Loyal:{ico:"♥",desc:"Loyalty barely drops, cheap to re-sign",col:"g"},
+    Reckless:{ico:"✦",desc:"High scandal risk, but huge viral upside",col:"b"},
+    Prodigy:{ico:"✧",desc:"Gains XP 50% faster, grows fast",col:"t"},
+    Veteran:{ico:"⌧",desc:"Stable, never declines, modest ceiling",col:"n"},
+  },
+  traitKeys(){ return Object.keys(this.traits); },
+
+  producers: [
+    {name:"You (in-house)", skill:4,  cost:0,    desc:"Free. Modest results."},
+    {name:"Marco 'Tape' Lee", skill:12, cost:1800, desc:"Reliable journeyman."},
+    {name:"Nyx Beats",       skill:18, cost:4200, desc:"Trend-savvy hitmaker."},
+    {name:"Aurora Sol",      skill:24, cost:9000, desc:"Critically adored auteur."},
+    {name:"The Architect",   skill:32, cost:22000,desc:"Legendary. Makes stars."},
+  ],
+
+  songWords1: ["Midnight","Golden","Electric","Broken","Velvet","Neon","Paper","Wild","Silent","Burning","Faded","Crystal","Lonely","Sweet","Reckless","Holy","Plastic","Cherry","Static","Violet","Savage","Honey","Frozen","Endless"],
+  songWords2: ["Hearts","Dreams","Nights","Lover","Gold","Fire","Rain","Ghost","Crown","Halo","Echoes","Daylight","Tears","Bloom","Highway","Diamonds","Stranger","Paradise","Sundown","Riot","Glow","Waves","Smoke","Forever"],
+  songFmt(){
+    const f=U.rnd();
+    if(f<0.4) return U.pick(this.songWords1)+" "+U.pick(this.songWords2);
+    if(f<0.7) return U.pick(this.songWords2);
+    if(f<0.85) return U.pick(this.songWords1).toUpperCase();
+    return U.pick(this.songWords1)+" "+U.pick(this.songWords2).toLowerCase()+" ("+U.pick(["Remix","feat. ?","Pt. II","Slowed","Live"])+")".replace("?",U.pick(this.firstNames));
+  },
+  albumFmt(){ return U.pick(["The ","","",""])+U.pick(this.songWords1)+" "+U.pick(["Era","Vol. 1","Side B","Sessions","LP","World","Diaries","Tape"]); },
+
+  genName(){
+    if(U.chance(this.oneNameOdds)){
+      const m=U.pick(this.monikers);
+      return (m+U.pick(this.firstNames)).trim();
+    }
+    return U.pick(this.firstNames)+" "+U.pick(this.lastNames);
+  },
+  genLabel(){ return U.pick(this.labelPrefix)+" "+U.pick(this.labelSuffix); },
+};
+
+/* ====================== PORTRAIT (inline SVG) ====================== */
+// Builds a layered SVG face from numeric seeds — no images.
+const PORTRAIT = {
+  skin:["#f1c9a5","#e0a878","#c98a5a","#a3673c","#7a4a28","#5c3620","#ffd9b3","#cfa07a"],
+  hair:["#1b1b22","#3a2a1a","#6b4226","#b5651d","#d9a441","#c0c0d0","#ff2d9b","#9b5cff","#00e0c6","#ff5470","#2a8cff","#e0e0e8","#5a3a8a"],
+  bg:[["#2a1240","#0e0e16"],["#3a0f2a","#0e0e16"],["#0f2a3a","#0e0e16"],["#2a2a0f","#0e0e16"],["#1a1a2e","#0e0e16"],["#3a1a0f","#0e0e16"]],
+  build(seed){
+    // deterministic mini-rng from seed
+    let s = seed>>>0;
+    const r=()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
+    const ri=(a,b)=>Math.floor(a+r()*(b-a+1));
+    const pk=a=>a[Math.floor(r()*a.length)];
+    const sk=pk(this.skin), hr=pk(this.hair), bg=pk(this.bg);
+    const hairStyle=ri(0,4), eyeY=46+ri(-2,2), browW=ri(2,4);
+    const acc=r()<0.4? pk(["#ff2d9b","#ffcb45","#00e0c6","#9b5cff"]):null;
+    let hairPath="";
+    if(hairStyle===0) hairPath=`<path d="M22 50 Q22 18 50 18 Q78 18 78 50 L78 40 Q70 26 50 26 Q30 26 30 40 Z" fill="${hr}"/>`;
+    else if(hairStyle===1) hairPath=`<ellipse cx="50" cy="34" rx="30" ry="24" fill="${hr}"/>`;
+    else if(hairStyle===2) hairPath=`<path d="M20 48 Q18 14 50 14 Q82 14 80 48 L80 70 Q80 60 72 56 L72 40 Q60 28 50 28 Q40 28 28 40 L28 56 Q20 60 20 70 Z" fill="${hr}"/>`;
+    else if(hairStyle===3) hairPath=`<path d="M24 44 Q26 20 50 20 Q74 20 76 44 L76 36 Q66 30 58 32 Q54 24 50 32 Q46 24 42 32 Q34 30 24 36 Z" fill="${hr}"/>`;
+    else hairPath=`<rect x="24" y="20" width="52" height="20" rx="10" fill="${hr}"/><circle cx="32" cy="30" r="8" fill="${hr}"/><circle cx="68" cy="30" r="8" fill="${hr}"/>`;
+    const accHTML = acc? `<rect x="34" y="${eyeY-7}" width="32" height="12" rx="6" fill="none" stroke="${acc}" stroke-width="2.5" opacity="0.9"/>`:"";
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="g${seed%9999}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs>
+      <rect width="100" height="100" fill="url(#g${seed%9999})"/>
+      <ellipse cx="50" cy="92" rx="34" ry="20" fill="${hr}" opacity="0.5"/>
+      <rect x="36" y="58" width="28" height="20" rx="8" fill="${sk}"/>
+      <ellipse cx="50" cy="50" rx="22" ry="25" fill="${sk}"/>
+      ${hairPath}
+      <rect x="${50-12}" y="${eyeY}" width="6" height="${browW}" rx="2" fill="#00000055"/>
+      <rect x="${50+6}" y="${eyeY}" width="6" height="${browW}" rx="2" fill="#00000055"/>
+      <ellipse cx="42" cy="${eyeY+8}" rx="3.4" ry="${3+r()}" fill="#15151f"/>
+      <ellipse cx="58" cy="${eyeY+8}" rx="3.4" ry="${3+r()}" fill="#15151f"/>
+      <circle cx="43" cy="${eyeY+7}" r="1.1" fill="#fff" opacity=".8"/>
+      <circle cx="59" cy="${eyeY+7}" r="1.1" fill="#fff" opacity=".8"/>
+      <path d="M${50} ${eyeY+14} q-1 3 -3 4" stroke="#00000044" stroke-width="1.5" fill="none"/>
+      <path d="M44 ${eyeY+22} Q50 ${eyeY+26} 56 ${eyeY+22}" stroke="#00000066" stroke-width="2" fill="none" stroke-linecap="round"/>
+      ${accHTML}
+    </svg>`;
+  }
+};
+
+/* ====================== GEN ====================== */
+const GEN = {
+  // generate an artist prospect; tierBias raises stat floors at higher label tiers
+  artist(tierBias=0){
+    const lvl = 1;
+    const baseFloor = 18 + tierBias*8;
+    const baseCeil  = 55 + tierBias*12;
+    const stat=()=>U.clamp(Math.round(U.rng(baseFloor,baseCeil)+U.rng(-8,8)),5,99);
+    const talent=stat(), charisma=stat(), workEthic=stat(), starPower=stat();
+    // traits: 0-2
+    const nTraits = U.rnd()<0.25?2:U.rnd()<0.75?1:0;
+    const traits = U.pickN(DATA.traitKeys(), nTraits);
+    const genre = U.pick(DATA.genres);
+    // rarity from sum of stats
+    const sum = talent+charisma+workEthic+starPower;
+    let rarity=1; if(sum>240)rarity=2; if(sum>290)rarity=3; if(sum>330||traits.includes("Prodigy")&&sum>280)rarity=4;
+    const a = {
+      id:U.id(), name:DATA.genName(), genre, seed:U.rint(1,9e8),
+      talent, charisma, workEthic, starPower,
+      loyalty:U.rint(40,80), mood:U.rint(70,95), energy:U.rint(80,100),
+      fanbase:U.rint(200,4000)*(1+tierBias), hype:U.rint(8,30),
+      level:lvl, xp:0, traits, rarity,
+      // contract (set on sign)
+      contract:null, busy:false, busyWith:null,
+      releases:0, hits:0, signedWeek:0, peakChart:101,
+    };
+    // contract terms proposed
+    a.ask = this.contractAsk(a);
+    return a;
+  },
+  contractAsk(a){
+    const power = (a.talent+a.starPower+a.charisma)/3 + a.fanbase/500;
+    const advance = Math.round((400 + power*180) * U.rng(0.8,1.3) / 50)*50;
+    const royalty = U.clamp(Math.round(U.rng(12,40) - a.loyalty/12), 8, 55); // % artist takes
+    const length = U.pick([2,3,3,4]); // years (each year = 52 wks)
+    return {advance, royalty, length};
+  },
+  rivalLabel(i){
+    const palette=["#ff2d9b","#9b5cff","#00e0c6","#ffcb45","#ff5470","#2a8cff","#3ddc84"];
+    return {
+      id:U.id(), name:DATA.genLabel(), prestige:U.rint(20,120), revenue:U.rint(20000,90000),
+      color:palette[i%palette.length], artistCount:U.rint(2,5), aggression:U.rng(0.4,0.95),
+    };
+  },
+  // a rival/AI song to populate the chart
+  rivalSong(rival){
+    const genre=U.pick(DATA.genres);
+    const q=U.clamp(U.rng(35,92),10,99);
+    return {
+      id:U.id(), title:DATA.songFmt(), artistName:DATA.genName(),
+      labelName:rival.name, labelColor:rival.color, isPlayer:false, releaseId:null,
+      genre, quality:q, weeklyStreams:0, totalStreams:0, history:[], peak:101,
+      weeksOnChart:0, position:101, prevPosition:101, momentum:U.rng(0.9,1.15),
+    };
+  },
+};
+
+/* ====================== STATE ====================== */
+let S = null;        // game state
+let DIRTY=false;     // needs save
+let ticking=false;
+
+function freshState(){
+  U.seed = Math.floor(Math.random()*1e9);
+  const st = {
+    seed:U.seed,
+    started:Date.now(), lastSeen:Date.now(),
+    labelName:"My Label", week:1, year:1,
+    cash:CONFIG.startCash, prestige:CONFIG.startPrestige, tierIndex:0,
+    artists:[], freeAgents:[], releases:[],
+    songs:[],            // all songs currently/recently on chart (player+rival)
+    chart:[],            // ordered list of song ids (computed each week)
+    rivals:[],
+    trends:{},           // genre -> popularity multiplier
+    departments:{studio:1, anr:0, marketing:0, pr:0, analytics:0},
+    pendingEvent:null,
+    awards:{lastYear:0, history:[]},
+    achievements:{},
+    goals:{},
+    log:[],
+    stats:{totalStreams:0, totalRevenue:0, no1s:0, releases:0, signed:0, awardsWon:0},
+    activeTab:"roster",
+    flags:{firstSign:false, firstRelease:false, seenWelcome:false},
+    scoutCount:0,
+  };
+  // init trends
+  DATA.genres.forEach(g=> st.trends[g]=U.rng(0.7,1.3));
+  // rivals
+  for(let i=0;i<CONFIG.rivalCount;i++) st.rivals.push(GEN.rivalLabel(i));
+  // free agents
+  for(let i=0;i<CONFIG.freeAgentCount;i++) st.freeAgents.push(GEN.artist(0));
+  // seed chart with rival songs
+  st.rivals.forEach(r=>{
+    const n=U.rint(2,4);
+    for(let k=0;k<n;k++){
+      const sg=GEN.rivalSong(r);
+      sg.weeklyStreams = U.rng(CONFIG.chartDropoff*1.5, CONFIG.baseStreamUnit*40*(st.trends[sg.genre]));
+      sg.weeksOnChart=U.rint(1,8);
+      sg.history=[sg.weeklyStreams];
+      st.songs.push(sg);
+    }
+  });
+  computeChart(st);
+  return st;
+}
+
+function save(){
+  try{
+    S.lastSeen=Date.now();
+    S.seed=U.seed;
+    localStorage.setItem(CONFIG.saveKey, JSON.stringify(S));
+    DIRTY=false;
+  }catch(e){ console.warn("save failed",e); }
+}
+function load(){
+  try{
+    const raw=localStorage.getItem(CONFIG.saveKey);
+    if(!raw) return null;
+    const st=JSON.parse(raw);
+    if(!st || !st.artists) return null;
+    U.seed = st.seed || U.seed;
+    return st;
+  }catch(e){ console.warn("load failed",e); return null; }
+}
+
+/* offline progress: credit passive streaming income (capped) */
+function applyOffline(){
+  const now=Date.now();
+  const elapsedMs = now - (S.lastSeen||now);
+  const hrs = elapsedMs/3600000;
+  if(hrs < 0.02) return null; // < ~1 min, ignore
+  const capHrs = Math.min(hrs, CONFIG.offlineCapHours);
+  // passive income = small fraction of current player weekly streams, per hour
+  const playerStreams = S.songs.filter(s=>s.isPlayer).reduce((a,s)=>a+s.weeklyStreams,0);
+  const perHour = playerStreams * 0.05; // 5% of a week's streams per hour idle
+  const streams = perHour * capHrs;
+  const money = streams * CONFIG.revenuePerStream;
+  if(money < 1) return null;
+  S.cash += money;
+  S.stats.totalRevenue += money;
+  S.stats.totalStreams += streams;
+  return {hrs:capHrs, streams, money, capped: hrs>CONFIG.offlineCapHours};
+}
+
+/* ====================== DERIVED HELPERS ====================== */
+function tier(){ return CONFIG.tiers[S.tierIndex]; }
+function rosterCap(){ return tier().roster; }
+function weeklyBurn(){
+  let burn = CONFIG.studioRentBase * S.departments.studio;
+  // staff salaries
+  for(const k in S.departments){ if(k!=="studio") burn += S.departments[k]*CONFIG.staffSalaryPerLevel; }
+  // artist royalties are taken at payout, not burn; but small upkeep per artist
+  burn += S.artists.length*60;
+  return Math.round(burn);
+}
+function deptCost(k){
+  const lvl=S.departments[k];
+  return Math.round(CONFIG.deptCostBase[k]*Math.pow(CONFIG.deptCostGrowth,lvl));
+}
+function artistById(id){ return S.artists.find(a=>a.id===id); }
+function songById(id){ return S.songs.find(s=>s.id===id); }
+function hasTrait(a,t){ return a.traits.includes(t); }
+function levelXpNeed(a){ return Math.round(CONFIG.levelXp*Math.pow(1.25,a.level-1)); }
+
+/* artist effective "output rating" used in quality */
+function artistRating(a){
+  let r = a.talent*0.42 + a.workEthic*0.20 + a.starPower*0.20 + a.charisma*0.18;
+  r *= 0.6 + 0.4*(a.mood/100);     // mood matters
+  r *= 0.65 + 0.35*(a.energy/100); // energy matters
+  r *= 1 + (a.level-1)*0.04;       // leveling
+  return r;
+}
+
+/* ====================== SYSTEMS: RELEASE / QUALITY / STREAMS ====================== */
+function computeQuality(rel){
+  const arts = rel.artistIds.map(artistById).filter(Boolean);
+  if(!arts.length) return 30;
+  let rating = arts.reduce((a,x)=>a+artistRating(x),0)/arts.length;
+  // chemistry/clash for collabs
+  if(arts.length>1){
+    const chem = collabChemistry(arts);
+    rating *= chem; // 0.8 .. 1.2
+  }
+  const prod = rel.producer; // {skill}
+  const budget = CONFIG.budgetTiers[rel.budgetTier];
+  const strat = CONFIG.strategies[rel.strategy];
+  let q = rating;
+  q += prod.skill;                       // producer flat add
+  q *= budget.qMult;                     // budget multiplier
+  q *= 1 + S.departments.studio*0.03;    // studio dept
+  // trait modifiers
+  arts.forEach(a=>{
+    if(hasTrait(a,"Perfectionist")) q+=14;
+    if(hasTrait(a,"Industry Darling")) q+=6;
+    if(hasTrait(a,"One-Hit Wonder")) q += a.hits===0? 18 : -10;
+  });
+  // luck roll governed by strategy variance + budget risk
+  const vary = strat.vary + budget.risk;
+  const luck = 1 + U.rng(-vary, vary);
+  q *= luck;
+  q *= strat.ceil>1 ? (0.85+0.15*strat.ceil) : 1; // experimental can reach higher
+  rel._luck = luck;
+  return U.clamp(Math.round(q), 5, 100);
+}
+
+function collabChemistry(arts){
+  // genre match + trait synergy/clash
+  let chem=1.0;
+  const sameGenre = arts.every(a=>a.genre===arts[0].genre);
+  chem *= sameGenre?1.08:0.94;
+  // diva + diva = clash; social butterfly helps
+  const divas = arts.filter(a=>hasTrait(a,"Diva")).length;
+  if(divas>=2) chem*=0.82;
+  if(arts.some(a=>hasTrait(a,"Social Butterfly"))) chem*=1.1;
+  // loyalty avg as proxy for getting along
+  const loy = arts.reduce((a,x)=>a+x.loyalty,0)/arts.length;
+  chem *= 0.92 + (loy/100)*0.16;
+  return U.clamp(chem,0.78,1.25);
+}
+
+// when a release finishes producing, drop it: create the song
+function dropRelease(rel){
+  const arts = rel.artistIds.map(artistById).filter(Boolean);
+  if(!arts.length){ rel.status="done"; return; }
+  const q = computeQuality(rel);
+  rel.quality=q;
+  const lead = arts[0];
+  const strat = CONFIG.strategies[rel.strategy];
+  const trend = S.trends[lead.genre]||1;
+  const chameleon = arts.some(a=>hasTrait(a,"Chameleon"));
+  const trendF = chameleon ? Math.max(1,trend) : trend;
+
+  // hype: combine artists' hype + marketing + charisma
+  let hype = arts.reduce((a,x)=>a+x.hype,0)/arts.length;
+  const mkt = CONFIG.marketingTiers[rel.marketingTier]||0;
+  const mktF = 1 + (mkt/6000) * (1 + S.departments.marketing*0.18);
+  if(arts.some(a=>hasTrait(a,"Social Butterfly"))) hype*=1.25;
+
+  // fanbase contribution
+  const fans = arts.reduce((a,x)=>a+x.fanbase,0);
+
+  // first week streams
+  let fw = CONFIG.baseStreamUnit
+    * Math.pow(q/40, CONFIG.qualityExp)
+    * (1 + (hype/100)*CONFIG.hypeWeight*3)
+    * (1 + fans/8000*CONFIG.fanbaseStreamFactor)
+    * mktF
+    * trendF
+    * strat.fw
+    * (1 + lead.starPower/120);
+  if(rel.type==="album") fw *= CONFIG.albumStreamMult;
+  // analytics dept reduces variance / boosts a bit
+  fw *= 1 + S.departments.analytics*0.04;
+  fw = Math.round(fw * U.rng(0.9,1.12));
+
+  const title = rel.type==="album"? DATA.albumFmt() : DATA.songFmt();
+  const song = {
+    id:U.id(), title, artistName: arts.length>1? lead.name+" & "+arts[1].name : lead.name,
+    artistIds: rel.artistIds.slice(),
+    labelName:S.labelName, labelColor:"#ff2d9b", isPlayer:true, releaseId:rel.id,
+    genre:lead.genre, quality:q, type:rel.type,
+    weeklyStreams:fw, totalStreams:fw, history:[fw],
+    peak:101, weeksOnChart:0, position:101, prevPosition:101,
+    decayBase: strat.decay,
+    slowBurn: arts.some(a=>hasTrait(a,"Slow Burner")),
+    oneHit: arts.some(a=>hasTrait(a,"One-Hit Wonder")),
+    strat:rel.strategy, crit: q*strat.crit*(arts.some(a=>hasTrait(a,"Industry Darling"))?1.2:1),
+    awardable: true, awardWeek:S.week,
+  };
+  S.songs.push(song);
+  rel.songId=song.id;
+  rel.status="released";
+  rel.releaseWeek=S.week;
+
+  // effects on artists
+  arts.forEach(a=>{
+    a.releases++; a.busy=false; a.busyWith=null;
+    gainXP(a, CONFIG.xpPerRelease);
+    // mood/energy already drained at start; small bump from releasing
+    a.mood=U.clamp(a.mood+6,0,100);
+    a.hype=U.clamp(a.hype + 8 + q/10, 0, 100);
+  });
+  S.stats.releases++;
+  log(`📀 <b>${U.esc(lead.name)}</b> dropped "<b>${U.esc(title)}</b>" — Quality ${q}, ${U.abbr(fw)} first-week streams.`);
+  toast(`"${title}" is live! Q${q}`, q>=70?"good":"");
+  if(q>=88) celebrate("CRITICAL ACCLAIM","Q"+q+" — a masterpiece","The press is buzzing.");
+}
+
+function gainXP(a, amt){
+  if(hasTrait(a,"Prodigy")) amt*=1.5;
+  a.xp += amt;
+  while(a.xp >= levelXpNeed(a)){
+    a.xp -= levelXpNeed(a);
+    a.level++;
+    // grow stats (veterans stable, others can grow more)
+    const g=()=>U.rint(1,4);
+    a.talent=U.clamp(a.talent+g(),5,99);
+    a.starPower=U.clamp(a.starPower+g(),5,99);
+    a.charisma=U.clamp(a.charisma+g()-1,5,99);
+    toast(`${a.name} leveled up → Lv${a.level}`,"good");
+    log(`⭐ <b>${U.esc(a.name)}</b> leveled up to Lv ${a.level}.`);
+  }
+}
+
+/* ====================== SYSTEMS: CHART ====================== */
+function computeChart(st){
+  st = st||S;
+  // sort songs by weekly streams desc
+  const live = st.songs.filter(s=>s.weeklyStreams >= CONFIG.chartDropoff);
+  live.sort((a,b)=>b.weeklyStreams-a.weeklyStreams);
+  live.forEach((s,i)=>{
+    s.prevPosition = s.position;
+    s.position = i+1;
+    if(s.position < s.peak) s.peak = s.position;
+  });
+  // songs that fell off
+  st.songs.forEach(s=>{ if(s.weeklyStreams < CONFIG.chartDropoff){ s.prevPosition=s.position; s.position=101; } });
+  st.chart = live.slice(0, CONFIG.chartSize).map(s=>s.id);
+}
+
+/* ====================== SYSTEMS: WEEK TICK ====================== */
+function advanceWeek(){
+  if(ticking) return;
+  if(S.pendingEvent){ toast("Resolve the current event first","bad"); openEventModal(S.pendingEvent); return; }
+  ticking=true;
+  U.el("#advanceBtn").classList.add("busy");
+
+  const summary={revenue:0, streams:0, costs:0, charted:[], events:[]};
+
+  // 1) advance time
+  S.week++;
+  const weekInYear = ((S.week-1)%CONFIG.weeksPerYear)+1;
+
+  // 2) trends drift
+  for(const g in S.trends){
+    let t=S.trends[g] + U.rng(-CONFIG.trendDrift,CONFIG.trendDrift);
+    // occasional bigger swing
+    if(U.chance(0.08)) t += U.rng(-0.25,0.25);
+    S.trends[g]=U.clamp(t, CONFIG.trendMin, CONFIG.trendMax);
+  }
+
+  // 3) production: advance in-production releases
+  S.releases.forEach(rel=>{
+    if(rel.status==="producing"){
+      rel.weeksLeft--;
+      if(rel.weeksLeft<=0) dropRelease(rel);
+    }
+  });
+
+  // 4) rivals release new songs
+  S.rivals.forEach(r=>{
+    if(U.chance(CONFIG.rivalReleaseChance*r.aggression+0.15)){
+      const sg=GEN.rivalSong(r);
+      const trend=S.trends[sg.genre]||1;
+      sg.weeklyStreams = U.rng(CONFIG.chartDropoff*1.2, CONFIG.baseStreamUnit*55*trend*(0.6+r.aggression));
+      sg.history=[sg.weeklyStreams]; sg.totalStreams=sg.weeklyStreams;
+      S.songs.push(sg);
+    }
+  });
+
+  // 5) decay/grow all songs, collect player revenue
+  S.songs.forEach(s=>{
+    if(s.position<=CONFIG.chartSize) s.weeksOnChart++;
+    // decay
+    let decay = s.decayBase!=null? s.decayBase : 0.6;
+    // slow burner: slower decay, can even rise early
+    if(s.slowBurn && s.weeksOnChart<5) decay = Math.min(0.95, decay+0.3);
+    // quality keeps it alive
+    decay += (s.quality/100)*0.12;
+    // trend movement affects streams
+    const trend=S.trends[s.genre]||1;
+    let mult = decay * (0.92 + (trend-1)*0.15) * (s.momentum||1);
+    // one-hit wonder cliff after a few weeks
+    if(s.oneHit && s.weeksOnChart>3) mult*=0.6;
+    mult = U.clamp(mult, 0.2, 1.4);
+    s.weeklyStreams = Math.round(s.weeklyStreams*mult);
+    s.totalStreams += s.weeklyStreams;
+    s.history.push(s.weeklyStreams);
+    if(s.history.length>16) s.history.shift();
+    // player revenue
+    if(s.isPlayer && s.weeklyStreams>0){
+      let rev = s.weeklyStreams*CONFIG.revenuePerStream;
+      // subtract artist royalty
+      const arts=(s.artistIds||[]).map(artistById).filter(Boolean);
+      const roy = arts.length? arts.reduce((a,x)=>a+(x.contract?x.contract.royalty:20),0)/arts.length/100 : 0.2;
+      rev *= (1-roy);
+      S.cash += rev;
+      summary.revenue += rev;
+      summary.streams += s.weeklyStreams;
+      S.stats.totalRevenue += rev;
+      S.stats.totalStreams += s.weeklyStreams;
+      // fanbase growth from streams
+      arts.forEach(a=>{ a.fanbase += Math.round(s.weeklyStreams*0.012); });
+    }
+  });
+
+  // remove very dead songs (cleanup) — keep recent for history
+  S.songs = S.songs.filter(s=> s.weeklyStreams>=200 || s.weeksOnChart<2 );
+
+  // 6) recompute chart + chart payouts/prestige
+  computeChart();
+  S.songs.forEach(s=>{
+    if(!s.isPlayer) return;
+    if(s.position===1 && s.prevPosition!==1){
+      S.cash+=CONFIG.no1Bonus; S.prestige+=CONFIG.no1Prestige; S.stats.no1s++;
+      summary.revenue+=CONFIG.no1Bonus;
+      const arts=(s.artistIds||[]).map(artistById).filter(Boolean);
+      arts.forEach(a=>{ a.hits++; a.fanbase=Math.round(a.fanbase*1.4); a.peakChart=1; });
+      log(`🏆 <b>"${U.esc(s.title)}"</b> hit <span class="hlgold">#1</span>! +${U.money(CONFIG.no1Bonus)}, +${CONFIG.no1Prestige} prestige.`);
+      celebrate("#1 SINGLE","\""+s.title+"\"","Number one on the charts!");
+      summary.charted.push(s);
+    } else if(s.position<=10 && (s.prevPosition>10||s.prevPosition===101) ){
+      S.cash+=CONFIG.top10Bonus; S.prestige+=CONFIG.top10Prestige;
+      summary.revenue+=CONFIG.top10Bonus;
+      log(`📈 <b>"${U.esc(s.title)}"</b> entered the <span class="hlg">Top 10</span> at #${s.position}. +${U.money(CONFIG.top10Bonus)}`);
+      summary.charted.push(s);
+    }
+    if(s.position<=40 && (s.peak>40||s.prevPosition===101) && s.position<s.peak+1){
+      // small prestige first time charting top40
+    }
+    // track artist peak
+    const arts=(s.artistIds||[]).map(artistById).filter(Boolean);
+    arts.forEach(a=>{ if(s.position<a.peakChart) a.peakChart=s.position; });
+    // xp for charting
+    if(s.position<=CONFIG.chartSize){
+      arts.forEach(a=>gainXP(a, CONFIG.xpPerChartWeek));
+    }
+  });
+
+  // 7) artist upkeep: mood/energy recovery for idle, drain handled at project start
+  S.artists.forEach(a=>{
+    if(!a.busy){
+      a.energy=U.clamp(a.energy+CONFIG.restRecover*(hasTrait(a,"Workaholic")?0.7:1),0,100);
+      a.mood=U.clamp(a.mood+ (hasTrait(a,"Diva")?8:14),0,100);
+    }
+    // hype natural decay
+    a.hype=U.clamp(a.hype-3,0,100);
+    // loyalty drift: drops slowly if mood low
+    if(a.mood<35 && !hasTrait(a,"Loyal")) a.loyalty=U.clamp(a.loyalty-2,0,100);
+    // leave risk
+    if(a.mood<CONFIG.lowMoodLeaveThreshold && !hasTrait(a,"Loyal")){
+      if(U.chance(0.22)){
+        // queue as a threat event rather than instant
+        a._leaveThreat=(a._leaveThreat||0)+1;
+        if(a._leaveThreat>=2 && U.chance(0.5)){
+          log(`💔 <b>${U.esc(a.name)}</b> walked out — mood hit rock bottom.`);
+          toast(`${a.name} left the label!`,"bad");
+          S.artists=S.artists.filter(x=>x.id!==a.id);
+        }
+      }
+    } else a._leaveThreat=0;
+  });
+
+  // 8) economy: weekly burn
+  const burn=weeklyBurn();
+  S.cash-=burn; summary.costs+=burn;
+
+  // 9) contract expirations
+  S.artists.forEach(a=>{
+    if(a.contract){
+      a.contract.weeksLeft--;
+      if(a.contract.weeksLeft<=0){ a._expiring=true; }
+    }
+  });
+
+  // 10) scout: occasionally refresh a free agent slot
+  if(U.chance(0.5) && S.freeAgents.length<CONFIG.freeAgentCount){
+    S.freeAgents.push(GEN.artist(S.tierIndex*0.4));
+  }
+
+  // 11) awards season
+  if(weekInYear===CONFIG.awardsWeek){ runAwards(); }
+  if(weekInYear===1 && S.week>2){ S.year++; }
+
+  // 12) tier check
+  checkTier();
+
+  // 13) random narrative event
+  maybeEvent();
+
+  // 14) achievements / goals
+  checkAchievements();
+
+  // 15) bankruptcy warning
+  if(S.cash<0){
+    log(`⚠️ <span class="hlb">You're in the red (${U.money(S.cash)})</span>. Cut costs or release a hit fast.`);
+  }
+
+  ticking=false;
+  U.el("#advanceBtn").classList.remove("busy");
+  markDirty();
+  render();
+
+  // show week summary toast
+  const net=summary.revenue-summary.costs;
+  toast(`Week ${S.week}: ${net>=0?"+":""}${U.money(net)} net`, net>=0?"good":"bad");
+
+  if(S.pendingEvent) openEventModal(S.pendingEvent);
+}
+
+/* ====================== AWARDS ====================== */
+function runAwards(){
+  // eligible: player songs released this year, scored by crit + peak
+  const eligible = S.songs.filter(s=>s.crit!=null);
+  // include rival "songs" as competition with a synthetic crit
+  const field = S.songs.map(s=>({
+    s, score: (s.crit!=null? s.crit : s.quality*0.9) + (101-Math.min(s.peak,101))*0.4 + U.rng(0,15)
+  }));
+  field.sort((a,b)=>b.score-a.score);
+  const winner=field[0];
+  const categories=["Song of the Year","Best New Artist","Best Production","Best "+U.pick(DATA.genres)];
+  let won=0, noms=0;
+  const playerTop = field.slice(0,8).filter(f=>f.s.isPlayer);
+  noms=playerTop.length;
+  if(winner && winner.s.isPlayer){
+    won=1; S.stats.awardsWon++;
+    S.prestige+=18; S.cash+=12000;
+    const arts=(winner.s.artistIds||[]).map(artistById).filter(Boolean);
+    arts.forEach(a=>{ a.fanbase=Math.round(a.fanbase*1.5); a.hype=U.clamp(a.hype+30,0,100); });
+    log(`🏅 <span class="hlgold">AWARD WIN</span>: "${U.esc(winner.s.title)}" won Song of the Year! +18 prestige, +$12K.`);
+    celebrate("🏆 SONG OF THE YEAR","\""+winner.s.title+"\"","You swept the awards.");
+  } else if(noms>0){
+    S.prestige+=noms*3;
+    log(`🎟️ Awards: ${noms} nomination${noms>1?"s":""} for your label. +${noms*3} prestige.`);
+    toast(`${noms} award nomination${noms>1?"s":""}!`,"gold");
+  } else {
+    log(`🎭 Awards season passed — no nominations this year. Aim higher.`);
+  }
+  S.awards.history.push({year:S.year, won, noms});
+  // bump rival prestige too
+  S.rivals.forEach(r=>{ r.prestige+=U.rint(2,12); });
+}
+
+/* ====================== TIER ====================== */
+function checkTier(){
+  while(S.tierIndex<CONFIG.tiers.length-1 && S.prestige>=CONFIG.tiers[S.tierIndex+1].pres){
+    S.tierIndex++;
+    const t=tier();
+    log(`🚀 <span class="hl">LABEL PROMOTED</span> → <b>${t.name}</b>! ${t.perk}`);
+    celebrate("LABEL TIER UP",t.name,t.perk);
+    toast("New tier: "+t.name,"gold");
+  }
+}
+
+/* ====================== EVENTS (narrative) ====================== */
+const EVENTS = [
+  {
+    id:"scandal", icon:"🔥", bg:"rgba(255,84,112,.18)",
+    cond:()=>S.artists.some(a=>a.fanbase>3000),
+    build(){
+      const a=U.pick(S.artists.filter(x=>x.fanbase>3000));
+      this._a=a;
+      return {
+        title:`Scandal: ${a.name}`,
+        body:`${a.name} is trending for all the wrong reasons after a leaked clip. The internet is split. Your PR team ${S.departments.pr>0?"is on it":"doesn't exist yet"}.`,
+        choices:[
+          {ct:"Defend them publicly", cd:"Risk your reputation to back your artist. Loyalty up.", run:()=>{
+            const ok=U.chance(0.45+S.departments.pr*0.12);
+            a.loyalty=U.clamp(a.loyalty+15,0,100);
+            if(ok){ a.hype=U.clamp(a.hype+20,0,100); S.prestige+=4; return `It worked! Fans rallied. +Hype, +4 prestige, ${a.name} loves you.`; }
+            else { S.prestige-=6; a.fanbase=Math.round(a.fanbase*0.85); return `Backfired. Critics piled on. -6 prestige, fanbase dipped.`; }
+          }},
+          {ct:"Quietly drop them", cd:"Cut ties to protect the brand. They walk.", run:()=>{
+            S.artists=S.artists.filter(x=>x.id!==a.id);
+            S.prestige=U.clamp(S.prestige-2,0,1e9);
+            return `${a.name} is off the roster. The story dies down. Cold, but safe.`;
+          }},
+          {ct:"Spin it into a moment", cd:"Lean in. High risk, high reward.", run:()=>{
+            if(U.chance(0.4+a.charisma/200)){ a.fanbase=Math.round(a.fanbase*1.6); a.hype=100; S.cash+=4000; return `Genius. The 'villain era' went viral. Fanbase soared, +$4K, max hype!`; }
+            else { a.mood=U.clamp(a.mood-25,0,100); S.prestige-=8; return `Tone-deaf. It blew up in your face. -8 prestige, ${a.name} is furious.`; }
+          }},
+        ]
+      };
+    }
+  },
+  {
+    id:"viral", icon:"📱", bg:"rgba(0,224,198,.18)",
+    cond:()=>S.artists.length>0,
+    build(){
+      const a=U.pick(S.artists); this._a=a;
+      return {
+        title:`Viral Moment: ${a.name}`,
+        body:`A random clip of ${a.name} is exploding on social media. There's a window to capitalize — but they're worried about looking like a sellout.`,
+        choices:[
+          {ct:"Cash in hard", cd:"Brand deals & merch blitz. Money now, authenticity hit.", run:()=>{
+            const cash=U.rint(6000,16000); S.cash+=cash; a.mood=U.clamp(a.mood-12,0,100); a.fanbase=Math.round(a.fanbase*1.2);
+            return `+${U.money(cash)} from deals. ${a.name} feels a bit used, but the numbers don't lie.`;
+          }},
+          {ct:"Stay authentic", cd:"Ride the wave organically. Slow money, big loyalty.", run:()=>{
+            a.hype=U.clamp(a.hype+30,0,100); a.loyalty=U.clamp(a.loyalty+12,0,100); a.fanbase=Math.round(a.fanbase*1.45);
+            return `${a.name} kept it real. Massive hype + loyalty, fanbase grew organically.`;
+          }},
+          {ct:"Rush a single out", cd:"Strike while hot — instant low-budget drop.", run:()=>{
+            if(S.cash<800) return "Not enough cash to fund a rush release.";
+            S.cash-=800;
+            const rel={id:U.id(),type:"single",artistIds:[a.id],producer:DATA.producers[0],budgetTier:0,strategy:"viral",marketingTier:0,status:"producing",weeksLeft:1,title:"rush"};
+            a.busy=true; a.busyWith=rel.id; a.energy=U.clamp(a.energy-20,0,100);
+            S.releases.push(rel);
+            return `Rush single in production — drops next week riding the viral wave!`;
+          }},
+        ]
+      };
+    }
+  },
+  {
+    id:"poach", icon:"💸", bg:"rgba(255,203,69,.18)",
+    cond:()=>S.artists.some(a=>a.fanbase>5000),
+    build(){
+      const a=U.pick(S.artists.filter(x=>x.fanbase>5000)); this._a=a;
+      const offer=U.rint(8000,20000);
+      this._offer=offer;
+      return {
+        title:`Poaching Attempt`,
+        body:`A rival label is dangling a ${U.money(offer)} signing bonus in front of ${a.name}. Their loyalty is ${a.loyalty}. They're listening.`,
+        choices:[
+          {ct:`Counter-offer (${U.money(Math.round(offer*0.7))})`, cd:"Pay to keep your star. Loyalty soars.", run:()=>{
+            const c=Math.round(offer*0.7);
+            if(S.cash<c) return "You can't afford the counter. They're tempted...";
+            S.cash-=c; a.loyalty=U.clamp(a.loyalty+25,0,100); a.mood=U.clamp(a.mood+15,0,100);
+            return `Paid ${U.money(c)}. ${a.name} is staying — and more loyal than ever.`;
+          }},
+          {ct:"Let them decide", cd:"Trust the relationship. Risky if loyalty is low.", run:()=>{
+            if(U.chance(a.loyalty/100)){ a.loyalty=U.clamp(a.loyalty+8,0,100); return `${a.name} turned them down out of loyalty. Bond strengthened.`; }
+            S.artists=S.artists.filter(x=>x.id!==a.id);
+            return `${a.name} took the bag and left. Should've fought harder.`;
+          }},
+          {ct:"Sabotage the rival", cd:"Leak dirt to the press. Prestige risk.", run:()=>{
+            if(U.chance(0.5)){ S.prestige+=3; return `The rival's offer collapsed in scandal. ${a.name} stays, +3 prestige.`; }
+            S.prestige-=10; return `Your scheme leaked. -10 prestige. ${a.name} is unimpressed but stays... for now.`;
+          }},
+        ]
+      };
+    }
+  },
+  {
+    id:"feature", icon:"🎤", bg:"rgba(155,92,255,.18)",
+    cond:()=>S.artists.length>0 && S.cash>3000,
+    build(){
+      const a=U.pick(S.artists); this._a=a;
+      const cost=U.rint(5000,14000);this._cost=cost;
+      return {
+        title:`Megastar Feature Offer`,
+        body:`A chart-topping megastar wants a feature with ${a.name} — for a ${U.money(cost)} fee. It could be a guaranteed hit, or an expensive flop.`,
+        choices:[
+          {ct:`Pay ${U.money(cost)} for the feature`, cd:"Big boost to the next release's hype & quality.", run:()=>{
+            if(S.cash<cost) return "Can't afford it.";
+            S.cash-=cost; a.hype=U.clamp(a.hype+40,0,100); a.fanbase=Math.round(a.fanbase*1.3); a._featBoost=true;
+            return `Locked in! ${a.name} gains huge hype. Drop a single soon to cash in.`;
+          }},
+          {ct:"Negotiate a swap", cd:"Trade a feature instead of cash. Charisma check.", run:()=>{
+            if(U.chance(0.4+a.charisma/200)){ a.hype=U.clamp(a.hype+30,0,100); return `Deal! No cash spent, big hype gained.`; }
+            return `They wanted cash, not favors. No deal — but no harm done.`;
+          }},
+          {ct:"Pass", cd:"Stay focused on your own sound.", run:()=>{ a.loyalty=U.clamp(a.loyalty+4,0,100); return `You passed. ${a.name} respects the focus.`; }},
+        ]
+      };
+    }
+  },
+  {
+    id:"lawsuit", icon:"⚖️", bg:"rgba(255,84,112,.18)",
+    cond:()=>S.cash>5000 && S.week>8,
+    build(){
+      const fine=U.rint(4000,12000); this._fine=fine;
+      return {
+        title:`Sample Clearance Lawsuit`,
+        body:`An uncleared sample on a recent release triggered a ${U.money(fine)} legal claim. Your move.`,
+        choices:[
+          {ct:`Settle (${U.money(fine)})`, cd:"Pay up, move on.", run:()=>{ S.cash-=fine; return `Settled for ${U.money(fine)}. Painful but clean.`; }},
+          {ct:"Fight it in court", cd:"Lawyers cost money but you might win.", run:()=>{
+            const legal=Math.round(fine*0.4); S.cash-=legal;
+            if(U.chance(0.45+S.departments.pr*0.1)){ S.prestige+=2; return `You won! Only paid ${U.money(legal)} in legal fees. +2 prestige.`; }
+            S.cash-=fine; return `You lost. Paid ${U.money(legal)} legal + ${U.money(fine)} damages. Ouch.`;
+          }},
+        ]
+      };
+    }
+  },
+  {
+    id:"grant", icon:"🎁", bg:"rgba(61,220,132,.18)",
+    cond:()=>true,
+    build(){
+      const amt=U.rint(2000,7000); this._amt=amt;
+      return {
+        title:`Industry Grant`,
+        body:`A music-industry fund is offering grants to promising independent labels. You qualify for up to ${U.money(amt)}.`,
+        choices:[
+          {ct:`Accept ${U.money(amt)}`, cd:"Free money. No strings... probably.", run:()=>{ S.cash+=amt; return `+${U.money(amt)} grant secured. Reinvest wisely.`; }},
+          {ct:"Decline (stay independent)", cd:"Pride over cash. Small prestige.", run:()=>{ S.prestige+=2; return `You declined. The indie scene respects it. +2 prestige.`; }},
+        ]
+      };
+    }
+  },
+  {
+    id:"burnout", icon:"😵", bg:"rgba(255,182,72,.18)",
+    cond:()=>S.artists.some(a=>a.energy<35),
+    build(){
+      const a=U.pick(S.artists.filter(x=>x.energy<35)); this._a=a;
+      return {
+        title:`Burnout Warning: ${a.name}`,
+        body:`${a.name} is running on fumes (Energy ${a.energy}). They're asking for a break.`,
+        choices:[
+          {ct:"Give them time off", cd:"Full recovery, but a week of no work.", run:()=>{ a.energy=100; a.mood=U.clamp(a.mood+20,0,100); a.loyalty=U.clamp(a.loyalty+10,0,100); return `${a.name} recharged fully. Loyalty & mood up.`; }},
+          {ct:"Push through", cd:"Keep grinding. Risky.", run:()=>{ a.mood=U.clamp(a.mood-20,0,100); a.loyalty=U.clamp(a.loyalty-12,0,100); if(U.chance(0.3)){a.energy=10;return `${a.name} pushed through but is resentful and exhausted.`;} return `${a.name} grumbled but kept working. Watch their mood.`; }},
+        ]
+      };
+    }
+  },
+];
+
+function maybeEvent(){
+  if(S.pendingEvent) return;
+  if(S.artists.length===0) return;
+  if(!U.chance(CONFIG.eventBaseChance)) return;
+  const pool=EVENTS.filter(e=>{ try{return e.cond();}catch(_){return false;} });
+  if(!pool.length) return;
+  const ev=U.pick(pool);
+  const built=ev.build();
+  S.pendingEvent={defId:ev.id, icon:ev.icon, bg:ev.bg, ...built, _ctx:ev};
+  // store choices' run by index reference via the live EVENTS def at resolve time
+  S.pendingEvent.choiceMeta = built.choices.map(c=>({ct:c.ct,cd:c.cd}));
+  S.pendingEvent._live=built; // keep live closures for this session
+}
+
+/* ====================== ACHIEVEMENTS & GOALS ====================== */
+const ACHIEVEMENTS=[
+  {id:"first_sign",name:"First Signing",ico:"✍️",cond:()=>S.stats.signed>=1},
+  {id:"first_drop",name:"First Release",ico:"📀",cond:()=>S.stats.releases>=1},
+  {id:"top40",name:"On the Map",ico:"📊",cond:()=>S.songs.some(s=>s.isPlayer&&s.peak<=40)},
+  {id:"no1",name:"Chart-Topper",ico:"🥇",cond:()=>S.stats.no1s>=1},
+  {id:"award",name:"Award Winner",ico:"🏆",cond:()=>S.stats.awardsWon>=1},
+  {id:"rich",name:"Six Figures",ico:"💰",cond:()=>S.cash>=100000},
+  {id:"millionaire",name:"Millionaire",ico:"💎",cond:()=>S.cash>=1000000},
+  {id:"roster5",name:"Full House",ico:"👥",cond:()=>S.artists.length>=5},
+  {id:"major",name:"Major Player",ico:"🏢",cond:()=>S.tierIndex>=3},
+  {id:"titan",name:"Industry Titan",ico:"👑",cond:()=>S.tierIndex>=4},
+  {id:"streams1m",name:"1M Streams",ico:"🎧",cond:()=>S.stats.totalStreams>=1000000},
+  {id:"streams100m",name:"100M Streams",ico:"🌍",cond:()=>S.stats.totalStreams>=100000000},
+];
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{
+    if(!S.achievements[a.id] && a.cond()){
+      S.achievements[a.id]=S.week;
+      toast(`🏅 Achievement: ${a.name}`,"gold");
+      log(`🏅 Achievement unlocked: <b>${U.esc(a.name)}</b>`);
+    }
+  });
+}
+function currentGoal(){
+  if(S.artists.length===0) return {t:"Scout & sign your first artist",d:"Head to the Scout tab and sign talent."};
+  if(S.stats.releases===0) return {t:"Drop your first single",d:"Go to Studio and produce a release."};
+  if(S.stats.no1s===0 && !S.songs.some(s=>s.isPlayer&&s.peak<=40)) return {t:"Chart a song in the Top 40",d:"Quality + marketing + hype get you there."};
+  if(S.stats.no1s===0) return {t:"Score your first #1 single",d:"Bigger budgets and hype push you to the top."};
+  if(S.tierIndex<1) return {t:"Reach Boutique Label tier",d:`Earn ${CONFIG.tiers[1].pres} prestige.`};
+  if(S.stats.awardsWon===0) return {t:"Win Song of the Year",d:"Experimental, high-quality releases impress voters."};
+  if(S.tierIndex<4) return {t:`Reach ${CONFIG.tiers[S.tierIndex+1].name}`,d:`Need ${CONFIG.tiers[S.tierIndex+1].pres} prestige (have ${Math.floor(S.prestige)}).`};
+  if(S.cash<1000000) return {t:"Become a Millionaire",d:"Build an empire of hits."};
+  return {t:"Dominate the year-end charts",d:"You've made it. Now make history."};
+}
+
+/* ====================== LOG ====================== */
+function log(html){
+  S.log.unshift({w:S.week, html});
+  if(S.log.length>60) S.log.pop();
+}
+
+/* ====================== TOAST / FX ====================== */
+let toastQ=[];
+function toast(msg, kind=""){
+  const t=U.h("div","toast "+(kind||""),U.esc(msg));
+  U.el("#toasts").appendChild(t);
+  setTimeout(()=>t.remove(),2800);
+}
+function celebrate(top, big, sub){
+  const fx=U.el("#fx");
+  fx.classList.remove("hidden");
+  fx.innerHTML="";
+  // confetti
+  const cols=["#ff2d9b","#9b5cff","#00e0c6","#ffcb45","#3ddc84"];
+  for(let i=0;i<40;i++){
+    const c=U.h("div","confetti");
+    c.style.left=U.rng(0,100)+"%";
+    c.style.background=U.pick(cols);
+    c.style.animationDuration=U.rng(1.4,2.6)+"s";
+    c.style.animationDelay=U.rng(0,0.4)+"s";
+    fx.appendChild(c);
+  }
+  const card=U.h("div","fxcard",`<div class="fxt">${U.esc(top)}</div><div class="fxb">${U.esc(big)}</div><div class="fxs">${U.esc(sub)}</div>`);
+  fx.appendChild(card);
+  fx.onclick=()=>{ fx.classList.add("hidden"); fx.innerHTML=""; };
+  setTimeout(()=>{ if(!fx.classList.contains("hidden")){ fx.classList.add("hidden"); fx.innerHTML=""; } },3200);
+}
+
+/* ====================== MODAL ====================== */
+function openModal(html){
+  const m=U.el("#modal");
+  m.innerHTML='<div class="grab"></div>'+html;
+  U.el("#modalWrap").classList.add("show");
+}
+function closeModal(){ U.el("#modalWrap").classList.remove("show"); }
+U.el("#modalWrap").addEventListener("click",e=>{ if(e.target.classList.contains("modal-bg")) closeModal(); });
+
+/* ====================== RENDER: HUD + TABS ====================== */
+function renderHUD(){
+  U.el("#hudName").textContent=S.labelName;
+  U.el("#hudTier").textContent=tier().name;
+  U.el("#hudWeek").textContent=`Y${S.year} · Wk ${((S.week-1)%CONFIG.weeksPerYear)+1}`;
+  U.el("#hudCash").textContent=U.money(S.cash);
+  U.el("#hudCash").style.color = S.cash<0? "var(--bad)":"var(--good)";
+  U.el("#hudBurn").textContent="-"+U.money(weeklyBurn());
+  U.el("#hudPres").textContent=U.abbr(Math.floor(S.prestige));
+}
+
+const TABS=[
+  {id:"roster",label:"Roster",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.8 0 5 2.2 5 5" /></svg>'},
+  {id:"studio",label:"Studio",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>'},
+  {id:"charts",label:"Charts",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V10M10 19V5M16 19v-6M22 19V8"/></svg>'},
+  {id:"scout",label:"Scout",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>'},
+  {id:"label",label:"Label",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>'},
+  {id:"events",label:"News",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>'},
+];
+function renderTabs(){
+  const nav=U.el("#tabs"); nav.innerHTML="";
+  TABS.forEach(t=>{
+    const alert = (t.id==="events" && S.pendingEvent) || (t.id==="scout" && S.freeAgents.some(a=>a._hot));
+    const b=U.h("button","tab"+(S.activeTab===t.id?" on":"")+(alert?" alert":""),
+      `${t.icon}<span class="tl">${t.label}</span><span class="dot"></span>`);
+    b.onclick=()=>{ S.activeTab=t.id; render(); };
+    nav.appendChild(b);
+  });
+}
+
+/* ====================== RENDER: stat bar helper ====================== */
+function statBar(label, val, cls=""){
+  return `<div class="bar"><div class="bl"><span>${label}</span><b>${Math.round(val)}</b></div>
+    <div class="track"><div class="fill ${cls}" style="width:${U.clamp(val,0,100)}%"></div></div></div>`;
+}
+function sparkline(history, color="#ff2d9b"){
+  const h=history.filter(x=>x>0);
+  if(h.length<2) return `<svg class="spark"></svg>`;
+  const max=Math.max(...h), min=Math.min(...h);
+  const w=100, ht=34, n=h.length;
+  const pts=h.map((v,i)=>{
+    const x=(i/(n-1))*w;
+    const y=ht-2-((v-min)/(max-min||1))*(ht-4);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  const last=h[h.length-1], lx=w, ly=ht-2-((last-min)/(max-min||1))*(ht-4);
+  return `<svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.2" fill="${color}"/>
+  </svg>`;
+}
+
+/* ====================== SCREEN: ROSTER ====================== */
+function screenRoster(){
+  const g=currentGoal();
+  let html=`<div class="screen">
+    <div class="scr-head"><div><h2>Roster</h2><div class="sub">${S.artists.length}/${rosterCap()} artists signed</div></div></div>`;
+  // goal card
+  html+=`<div class="card goal-card tap" onclick="UI.goalInfo()"><div class="row spread">
+    <div><div class="tiny dim" style="text-transform:uppercase;letter-spacing:.5px;font-weight:800">Next Goal</div>
+    <div style="font-weight:800;font-size:14px;margin-top:2px">${U.esc(g.t)}</div>
+    <div class="tiny muted" style="margin-top:2px">${U.esc(g.d)}</div></div>
+    <div class="pill v">▸</div></div></div>`;
+
+  if(S.artists.length===0){
+    html+=`<div class="empty">No artists yet.<br>Head to <b>Scout</b> to discover and sign your first talent.<br><br>
+      <button class="btn pri" onclick="S.activeTab='scout';render()">Go Scouting →</button></div>`;
+  } else {
+    S.artists.forEach(a=>{ html+=artistCard(a); });
+  }
+  html+=`</div>`;
+  return html;
+}
+
+function artistCard(a){
+  const busy=a.busy;
+  const rar="rar-"+a.rarity;
+  const traitHTML=a.traits.map(t=>`<span class="trait">${DATA.traits[t].ico} ${t}</span>`).join("");
+  const expiring=a._expiring?`<span class="pill gold">RENEW</span>`:"";
+  const busyTag=busy?`<span class="pill v">In Studio</span>`:"";
+  const xpPct=Math.round(a.xp/levelXpNeed(a)*100);
+  return `<div class="card tap" onclick="UI.artist('${a.id}')">
+    <div class="artist-card">
+      <div class="portrait ${rar}"><span class="lvlbadge">Lv${a.level}</span>${PORTRAIT.build(a.seed)}</div>
+      <div class="ac-info">
+        <div class="row spread"><div class="nm">${U.esc(a.name)}</div><div>${busyTag}${expiring}</div></div>
+        <div class="gn">${a.genre} · ${U.abbr(a.fanbase)} fans</div>
+        <div class="traits">${traitHTML||'<span class="trait dim">No traits</span>'}</div>
+      </div>
+    </div>
+    <div class="bars">
+      ${statBar("Talent",a.talent)}
+      ${statBar("Star Power",a.starPower)}
+      ${statBar("Mood",a.mood,"mood")}
+      ${statBar("Energy",a.energy,"energy")}
+    </div>
+  </div>`;
+}
+
+/* ====================== ARTIST DETAIL MODAL ====================== */
+const UI={};
+UI.artist=function(id){
+  const a=artistById(id); if(!a) return;
+  const traitHTML=a.traits.map(t=>`<span class="pill ${DATA.traits[t].col}" style="margin:2px 0">${DATA.traits[t].ico} ${t}</span> <span class="tiny muted">${DATA.traits[t].desc}</span><br>`).join("");
+  const c=a.contract;
+  const contractHTML=c?`<div class="kv"><span class="kk">Royalty split</span><span class="vv">${c.royalty}% artist</span></div>
+    <div class="kv"><span class="kk">Contract left</span><span class="vv">${Math.ceil(c.weeksLeft/CONFIG.weeksPerYear*10)/10} yr (${c.weeksLeft} wk)</span></div>`:"";
+  let actions=`<div class="btn-row" style="margin-top:12px">`;
+  if(!a.busy){
+    actions+=`<button class="btn pri" onclick="closeModal();S.activeTab='studio';UI.newReleaseFor('${a.id}')">🎙️ New Release</button>`;
+    actions+=`<button class="btn ghost" onclick="UI.rest('${a.id}')">😴 Rest Week</button>`;
+  } else {
+    actions+=`<button class="btn ghost" disabled>In studio…</button>`;
+  }
+  actions+=`</div>`;
+  if(a._expiring){
+    actions+=`<button class="btn gold full" style="margin-top:8px" onclick="UI.renew('${a.id}')">📝 Renew Contract</button>`;
+  }
+  openModal(`
+    <div class="row" style="gap:14px;align-items:flex-start">
+      <div class="portrait lg ${'rar-'+a.rarity}">${PORTRAIT.build(a.seed)}</div>
+      <div style="flex:1;min-width:0">
+        <h3 style="margin-bottom:2px">${U.esc(a.name)}</h3>
+        <div class="gn" style="color:var(--acc2);font-weight:700">${a.genre} · Lv ${a.level}</div>
+        <div class="tiny muted" style="margin-top:3px">${U.abbr(a.fanbase)} fans · ${a.releases} releases · ${a.hits} #1s · Peak #${a.peakChart>100?"—":a.peakChart}</div>
+      </div>
+    </div>
+    <div class="bars" style="margin-top:14px">
+      ${statBar("Talent",a.talent)}${statBar("Charisma",a.charisma)}
+      ${statBar("Work Ethic",a.workEthic)}${statBar("Star Power",a.starPower)}
+      ${statBar("Loyalty",a.loyalty)}${statBar("Hype",a.hype,"hype")}
+      ${statBar("Mood",a.mood,"mood")}${statBar("Energy",a.energy,"energy")}
+    </div>
+    <div class="divider"></div>
+    <div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin-bottom:6px">Traits</div>
+    ${traitHTML||'<div class="tiny muted">No special traits.</div>'}
+    ${c?'<div class="divider"></div><div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin-bottom:4px">Contract</div>'+contractHTML:''}
+    ${actions}
+    <button class="btn ghost full" style="margin-top:8px;color:var(--bad)" onclick="UI.dropArtist('${a.id}')">Release from label</button>
+    <div class="mclose" onclick="closeModal()">×</div>
+  `);
+};
+UI.rest=function(id){
+  const a=artistById(id); if(!a) return;
+  a.energy=U.clamp(a.energy+CONFIG.restRecover,0,100);
+  a.mood=U.clamp(a.mood+16,0,100);
+  toast(`${a.name} rested — energy & mood up`,"good");
+  closeModal(); markDirty(); render();
+};
+UI.dropArtist=function(id){
+  const a=artistById(id); if(!a) return;
+  if(!confirm(`Release ${a.name} from your label?`)) return;
+  S.artists=S.artists.filter(x=>x.id!==id);
+  S.releases.forEach(r=>{ if(r.status==="producing" && r.artistIds.includes(id)){ r.status="done"; } });
+  toast(`${a.name} released`,"");
+  closeModal(); markDirty(); render();
+};
+UI.renew=function(id){
+  const a=artistById(id); if(!a) return;
+  const cost = Math.round((a.ask?a.ask.advance:1000) * (hasTrait(a,"Loyal")?0.5:1) * (1.2 - a.loyalty/200));
+  const roy = U.clamp((a.contract?a.contract.royalty:20) + (a.loyalty<40?5:-2), 6, 60);
+  if(S.cash<cost){ toast("Can't afford renewal","bad"); return; }
+  S.cash-=cost;
+  a.contract={advance:cost, royalty:roy, length:3, weeksLeft:3*CONFIG.weeksPerYear};
+  a._expiring=false; a.loyalty=U.clamp(a.loyalty+15,0,100);
+  toast(`${a.name} re-signed for ${U.money(cost)}`,"good");
+  log(`📝 Re-signed <b>${U.esc(a.name)}</b> (${U.money(cost)}, ${roy}% royalty).`);
+  closeModal(); markDirty(); render();
+};
+UI.goalInfo=function(){
+  const g=currentGoal();
+  openModal(`<h3>Current Goal</h3><p class="muted">${U.esc(g.t)}</p><p class="tiny muted">${U.esc(g.d)}</p>
+    <div class="divider"></div>
+    <div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin-bottom:6px">Win Conditions</div>
+    <div class="tiny muted" style="line-height:1.7">
+    🏆 Win Song of the Year<br>
+    👑 Reach Industry Titan tier<br>
+    💎 Become a Millionaire<br>
+    🥇 Score multiple #1 singles<br>
+    🌍 Hit 100M total streams</div>
+    <div class="mclose" onclick="closeModal()">×</div>`);
+};
+
+/* ====================== SCREEN: STUDIO ====================== */
+function screenStudio(){
+  let html=`<div class="screen"><div class="scr-head"><div><h2>Studio</h2><div class="sub">Produce singles & albums</div></div></div>`;
+  // active productions
+  const producing=S.releases.filter(r=>r.status==="producing");
+  if(producing.length){
+    html+=`<div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:4px 2px 8px">In Production</div>`;
+    producing.forEach(r=>{
+      const arts=r.artistIds.map(artistById).filter(Boolean).map(a=>a.name).join(" & ");
+      html+=`<div class="card"><div class="row spread">
+        <div><div style="font-weight:800">${U.esc(arts||"—")}</div>
+        <div class="tiny muted">${r.type==="album"?"Album":"Single"} · ${CONFIG.strategies[r.strategy].name} · ${CONFIG.budgetTiers[r.budgetTier].name}</div></div>
+        <div class="pill v">${r.weeksLeft} wk left</div></div></div>`;
+    });
+  }
+  // released songs (player)
+  const myLive=S.songs.filter(s=>s.isPlayer && s.weeklyStreams>=CONFIG.chartDropoff).sort((a,b)=>b.weeklyStreams-a.weeklyStreams);
+  // new release button
+  const avail=S.artists.filter(a=>!a.busy);
+  html+=`<button class="btn pri full" style="margin:6px 0 12px" ${avail.length?"":"disabled"} onclick="UI.newReleaseFor()">🎙️ Start New Release ${avail.length?"":"(no free artists)"}</button>`;
+
+  if(myLive.length){
+    html+=`<div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:4px 2px 8px">Your Live Songs</div>`;
+    myLive.forEach(s=>{
+      const pos=s.position<=100?`#${s.position}`:"—";
+      html+=`<div class="card"><div class="row spread" style="align-items:flex-start">
+        <div style="min-width:0;flex:1"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${U.esc(s.title)}</div>
+        <div class="tiny muted">${U.esc(s.artistName)} · Q${s.quality} · ${s.genre}</div>
+        <div class="tiny" style="margin-top:3px"><span class="hl">${U.abbr(s.weeklyStreams)}</span> <span class="dim">streams/wk · ${U.abbr(s.totalStreams)} total</span></div>
+        </div>
+        <div style="text-align:right"><div class="pill ${s.position<=10?'gold':'n'}">${pos}</div><div class="tiny dim" style="margin-top:3px">peak #${s.peak>100?'—':s.peak}</div></div>
+      </div>
+      <div style="margin-top:8px">${sparkline(s.history, s.position<=10?"#ffcb45":"#ff2d9b")}</div>
+      </div>`;
+    });
+  } else if(!producing.length){
+    html+=`<div class="empty">No active releases.<br>Pick an artist and drop a single to start climbing the charts.</div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
+// release builder state (transient)
+let RB=null;
+UI.newReleaseFor=function(preId){
+  const avail=S.artists.filter(a=>!a.busy);
+  if(!avail.length){ toast("No available artists","bad"); return; }
+  RB={artistIds:preId?[preId]:[avail[0].id], type:"single", producerIdx:0, budgetTier:1, strategy:"radio", marketingTier:0};
+  renderReleaseBuilder();
+};
+function renderReleaseBuilder(){
+  const avail=S.artists.filter(a=>!a.busy || RB.artistIds.includes(a.id));
+  const sel=RB.artistIds.map(artistById).filter(Boolean);
+  // artist chips (multi-select up to 2 for collab)
+  const artistChips=avail.map(a=>{
+    const on=RB.artistIds.includes(a.id);
+    return `<button class="${on?'on':''}" onclick="UI.rbToggleArtist('${a.id}')">${U.esc(a.name.split(' ')[0])}</button>`;
+  }).join("");
+
+  // estimate quality
+  const tmpRel={artistIds:RB.artistIds, producer:DATA.producers[RB.producerIdx], budgetTier:RB.budgetTier, strategy:RB.strategy};
+  const estQ = sel.length? estimateQuality(tmpRel) : 0;
+
+  // costs
+  const prod=DATA.producers[RB.producerIdx];
+  const budget=CONFIG.budgetTiers[RB.budgetTier];
+  const mkt=CONFIG.marketingTiers[RB.marketingTier];
+  let total=prod.cost+budget.cost+mkt;
+  if(RB.type==="album") total=Math.round(total*1.8);
+  const canAfford=S.cash>=total;
+  const weeks=(RB.type==="album"?CONFIG.albumWeeks:CONFIG.singleWeeks)+(sel.some(a=>hasTrait(a,"Perfectionist"))?1:0);
+
+  const stratBtns=Object.keys(CONFIG.strategies).map(k=>{
+    const s=CONFIG.strategies[k];
+    return `<div class="opt ${RB.strategy===k?'on':''}" onclick="UI.rbStrat('${k}')"><div class="ot">${s.name}</div><div class="od">${s.desc}</div></div>`;
+  }).join("");
+  const budgetBtns=CONFIG.budgetTiers.map((b,i)=>
+    `<div class="opt ${RB.budgetTier===i?'on':''}" onclick="UI.rbBudget(${i})"><div class="row spread"><span class="ot">${b.name}</span><span class="oc hl">${U.money(b.cost)}</span></div><div class="od">${b.label} · quality ×${b.qMult}</div></div>`
+  ).join("");
+  const prodBtns=DATA.producers.map((p,i)=>{
+    const locked=p.cost>S.cash;
+    return `<div class="opt ${RB.producerIdx===i?'on':''}" onclick="UI.rbProd(${i})"><div class="row spread"><span class="ot">${U.esc(p.name)}</span><span class="oc ${locked?'hlb':'hl'}">${p.cost?U.money(p.cost):"Free"}</span></div><div class="od">Skill +${p.skill} · ${p.desc}</div></div>`;
+  }).join("");
+  const mktBtns=CONFIG.marketingTiers.map((m,i)=>
+    `<button class="${RB.marketingTier===i?'on':''}" onclick="UI.rbMkt(${i})">${m===0?"None":U.money(m)}</button>`
+  ).join("");
+
+  openModal(`
+    <h3>New Release</h3>
+    <div class="tiny muted" style="margin-bottom:10px">Build a project. Estimated quality updates live.</div>
+
+    <div style="font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin-bottom:6px">Format</div>
+    <div class="seg"><button class="${RB.type==='single'?'on':''}" onclick="UI.rbType('single')">Single</button><button class="${RB.type==='album'?'on':''}" onclick="UI.rbType('album')">Album (×${CONFIG.albumStreamMult} streams)</button></div>
+
+    <div style="font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin-bottom:6px">Artist${sel.length>1?'s (collab)':''} — tap up to 2</div>
+    <div class="seg" style="flex-wrap:wrap">${artistChips}</div>
+
+    <div style="font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:10px 0 6px">Strategy</div>
+    ${stratBtns}
+
+    <div style="font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:10px 0 6px">Producer</div>
+    ${prodBtns}
+
+    <div style="font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:10px 0 6px">Budget</div>
+    ${budgetBtns}
+
+    <div style="font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:10px 0 6px">Marketing Push</div>
+    <div class="seg" style="flex-wrap:wrap">${mktBtns}</div>
+
+    <div class="card" style="margin-top:12px;background:var(--bg2)">
+      <div class="kv"><span class="kk">Est. Quality</span><span class="vv ${estQ>=70?'hlg':estQ>=45?'hl':''}">${estQ} ${estQ>=80?'🔥':''}</span></div>
+      <div class="kv"><span class="kk">Production time</span><span class="vv">${weeks} week${weeks>1?'s':''}</span></div>
+      <div class="kv"><span class="kk">Total cost</span><span class="vv ${canAfford?'':'hlb'}">${U.money(total)}</span></div>
+    </div>
+
+    <button class="btn pri full" style="margin-top:12px" ${canAfford&&sel.length?'':'disabled'} onclick="UI.confirmRelease()">${canAfford?'🚀 Produce & Schedule':'Not enough cash'}</button>
+    <div class="mclose" onclick="closeModal()">×</div>
+  `);
+}
+// estimate quality WITHOUT luck (shows expected)
+function estimateQuality(rel){
+  const arts=rel.artistIds.map(artistById).filter(Boolean);
+  if(!arts.length) return 0;
+  let rating=arts.reduce((a,x)=>a+artistRating(x),0)/arts.length;
+  if(arts.length>1) rating*=collabChemistry(arts);
+  let q=rating+rel.producer.skill;
+  q*=CONFIG.budgetTiers[rel.budgetTier].qMult;
+  q*=1+S.departments.studio*0.03;
+  arts.forEach(a=>{ if(hasTrait(a,"Perfectionist"))q+=14; if(hasTrait(a,"Industry Darling"))q+=6; if(hasTrait(a,"One-Hit Wonder"))q+=a.hits===0?18:-10; });
+  return U.clamp(Math.round(q),5,100);
+}
+UI.rbToggleArtist=function(id){
+  const i=RB.artistIds.indexOf(id);
+  if(i>=0){ if(RB.artistIds.length>1) RB.artistIds.splice(i,1); }
+  else { if(RB.artistIds.length<2) RB.artistIds.push(id); else { RB.artistIds[1]=id; } }
+  renderReleaseBuilder();
+};
+UI.rbType=function(t){ RB.type=t; renderReleaseBuilder(); };
+UI.rbStrat=function(s){ RB.strategy=s; renderReleaseBuilder(); };
+UI.rbBudget=function(i){ RB.budgetTier=i; renderReleaseBuilder(); };
+UI.rbProd=function(i){ RB.producerIdx=i; renderReleaseBuilder(); };
+UI.rbMkt=function(i){ RB.marketingTier=i; renderReleaseBuilder(); };
+UI.confirmRelease=function(){
+  const sel=RB.artistIds.map(artistById).filter(Boolean);
+  if(!sel.length) return;
+  const prod=DATA.producers[RB.producerIdx];
+  const budget=CONFIG.budgetTiers[RB.budgetTier];
+  const mkt=CONFIG.marketingTiers[RB.marketingTier];
+  let total=prod.cost+budget.cost+mkt;
+  if(RB.type==="album") total=Math.round(total*1.8);
+  if(S.cash<total){ toast("Not enough cash","bad"); return; }
+  S.cash-=total;
+  const weeks=(RB.type==="album"?CONFIG.albumWeeks:CONFIG.singleWeeks)+(sel.some(a=>hasTrait(a,"Perfectionist"))?1:0);
+  const rel={
+    id:U.id(), type:RB.type, artistIds:RB.artistIds.slice(),
+    producer:{name:prod.name,skill:prod.skill}, budgetTier:RB.budgetTier,
+    strategy:RB.strategy, marketingTier:RB.marketingTier,
+    status:"producing", weeksLeft:weeks,
+  };
+  // featBoost bonus from event
+  sel.forEach(a=>{
+    a.busy=true; a.busyWith=rel.id;
+    a.energy=U.clamp(a.energy-CONFIG.energyDrainPerProject*(hasTrait(a,"Workaholic")?0.65:1),0,100);
+    a.mood=U.clamp(a.mood-CONFIG.moodDrainPerProject*(hasTrait(a,"Diva")?1.6:1),0,100);
+    if(a._featBoost){ a.hype=U.clamp(a.hype+20,0,100); a._featBoost=false; }
+  });
+  S.stats.releases; // counted at drop
+  if(weeks<=0){ dropRelease(rel); } // shouldn't happen
+  S.releases.push(rel);
+  log(`🎙️ <b>${U.esc(sel.map(a=>a.name).join(' & '))}</b> started a ${RB.type} (${CONFIG.strategies[RB.strategy].name}, ${budget.name}). ${weeks} wk.`);
+  toast("Production started!","good");
+  closeModal(); markDirty(); render();
+  S.flags.firstRelease=true;
+};
+
+/* ====================== SCREEN: CHARTS ====================== */
+function screenCharts(){
+  let html=`<div class="screen"><div class="scr-head"><div><h2>Top 100</h2><div class="sub">Y${S.year} · Week ${((S.week-1)%CONFIG.weeksPerYear)+1}</div></div></div>`;
+  // trend ticker
+  const trendArr=Object.entries(S.trends).sort((a,b)=>b[1]-a[1]);
+  const hot=trendArr[0], cold=trendArr[trendArr.length-1];
+  html+=`<div class="card" style="padding:10px 12px"><div class="row spread tiny">
+    <span><span class="hlg">▲ Trending:</span> ${hot[0]}</span>
+    <span><span class="hlb">▼ Fading:</span> ${cold[0]}</span></div>
+    <div class="tiny dim" style="margin-top:4px">Genre trends shift weekly — ride the wave.</div></div>`;
+
+  if(!S.chart.length){ html+=`<div class="empty">The charts are warming up…</div>`; }
+  S.chart.slice(0,100).forEach(sid=>{
+    const s=songById(sid); if(!s) return;
+    let mv,mvc;
+    if(s.prevPosition===101||s.prevPosition>100){ mv="NEW"; mvc="new"; }
+    else if(s.position<s.prevPosition){ mv="▲"+(s.prevPosition-s.position); mvc="up"; }
+    else if(s.position>s.prevPosition){ mv="▼"+(s.position-s.prevPosition); mvc="down"; }
+    else { mv="–"; mvc="same"; }
+    html+=`<div class="chart-row ${s.isPlayer?'me':''}">
+      <div class="pos ${s.position<=3?'top':''}">${s.position}</div>
+      <div class="meta"><div class="t">${U.esc(s.title)}</div>
+      <div class="a">${U.esc(s.artistName)} · <span style="color:${s.isPlayer?'var(--acc)':'var(--txt3)'}">${U.esc(s.labelName)}</span></div>
+      <div class="str">${U.abbr(s.weeklyStreams)} streams · wk ${s.weeksOnChart}</div></div>
+      <div class="mv ${mvc}">${mv}</div>
+    </div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+/* ====================== SCREEN: SCOUT ====================== */
+function screenScout(){
+  const cap=rosterCap();
+  let html=`<div class="screen"><div class="scr-head"><div><h2>Scout</h2><div class="sub">Free agents · ${S.artists.length}/${cap} roster</div></div></div>`;
+  html+=`<button class="btn ghost full" style="margin-bottom:12px" onclick="UI.refreshScout()">🔄 Refresh Prospects (${U.money(CONFIG.scoutRefreshCost)})</button>`;
+  if(S.artists.length>=cap){
+    html+=`<div class="card" style="border-color:var(--warn)"><div class="tiny" style="color:var(--warn);font-weight:700">⚠ Roster full. Reach a higher tier or release an artist to sign more.</div></div>`;
+  }
+  if(!S.freeAgents.length){ html+=`<div class="empty">No prospects right now. Refresh to find new talent.</div>`; }
+  S.freeAgents.forEach(a=>{
+    const traitHTML=a.traits.map(t=>`<span class="trait">${DATA.traits[t].ico} ${t}</span>`).join("");
+    const ask=a.ask;
+    const hot=a._hot?`<span class="pill a">🔥 Contested</span>`:"";
+    html+=`<div class="card ${'rar-'+a.rarity}">
+      <div class="artist-card">
+        <div class="portrait ${'rar-'+a.rarity}">${PORTRAIT.build(a.seed)}</div>
+        <div class="ac-info">
+          <div class="row spread"><div class="nm">${U.esc(a.name)}</div>${hot}</div>
+          <div class="gn">${a.genre} · ${U.abbr(a.fanbase)} fans</div>
+          <div class="traits">${traitHTML||'<span class="trait dim">No traits</span>'}</div>
+        </div>
+      </div>
+      <div class="bars">${statBar("Talent",a.talent)}${statBar("Charisma",a.charisma)}${statBar("Work Ethic",a.workEthic)}${statBar("Star Power",a.starPower)}</div>
+      <div class="card" style="margin:10px 0 0;padding:9px 11px;background:var(--bg2)">
+        <div class="kv" style="padding:3px 0"><span class="kk">Advance</span><span class="vv hl">${U.money(ask.advance)}</span></div>
+        <div class="kv" style="padding:3px 0"><span class="kk">Royalty</span><span class="vv">${ask.royalty}% to artist</span></div>
+        <div class="kv" style="padding:3px 0;border:none"><span class="kk">Term</span><span class="vv">${ask.length} years</span></div>
+      </div>
+      <button class="btn pri full" style="margin-top:10px" onclick="UI.negotiate('${a.id}')">Negotiate & Sign</button>
+    </div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+UI.refreshScout=function(){
+  if(S.cash<CONFIG.scoutRefreshCost){ toast("Not enough cash","bad"); return; }
+  S.cash-=CONFIG.scoutRefreshCost; S.scoutCount++;
+  S.freeAgents=[];
+  for(let i=0;i<CONFIG.freeAgentCount;i++){
+    const a=GEN.artist(S.tierIndex*0.5);
+    // higher tier: chance of megastar prospect
+    if(S.tierIndex>=3 && U.chance(0.2)){ a.rarity=4; a.talent=U.clamp(a.talent+25,5,99); a.starPower=U.clamp(a.starPower+25,5,99); a.fanbase*=4; a.ask=GEN.contractAsk(a); }
+    if(U.chance(CONFIG.signBaseBidChance) && (a.rarity>=3)) a._hot=true;
+    S.freeAgents.push(a);
+  }
+  markDirty(); render();
+};
+UI.negotiate=function(id){
+  const a=S.freeAgents.find(x=>x.id===id); if(!a) return;
+  if(S.artists.length>=rosterCap()){ toast("Roster full","bad"); return; }
+  // negotiation: offer advance (lower = risk they refuse / rival snipes), royalty
+  const baseAdv=a.ask.advance;
+  openModal(`
+    <h3>Sign ${U.esc(a.name)}</h3>
+    <div class="tiny muted" style="margin-bottom:12px">${a.genre} · ${U.abbr(a.fanbase)} fans${a._hot?' · <span class="hl">a rival is also bidding!</span>':''}</div>
+    <div style="font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin-bottom:6px">Advance Offer</div>
+    <div class="seg">
+      <button onclick="UI.signWith('${id}',0.7)">Lowball<br><span class="tiny dim">${U.money(Math.round(baseAdv*0.7))}</span></button>
+      <button class="on" onclick="UI.signWith('${id}',1)">Fair<br><span class="tiny dim">${U.money(baseAdv)}</span></button>
+      <button onclick="UI.signWith('${id}',1.3)">Generous<br><span class="tiny dim">${U.money(Math.round(baseAdv*1.3))}</span></button>
+    </div>
+    <div class="tiny muted" style="margin-top:6px;line-height:1.5">
+    💡 <b>Lowball</b>: cheaper, but they may walk — and a contesting rival is more likely to snipe them.<br>
+    💡 <b>Generous</b>: locks them in with higher loyalty, but costs more.</div>
+    <div class="mclose" onclick="closeModal()">×</div>
+  `);
+};
+UI.signWith=function(id, mult){
+  const a=S.freeAgents.find(x=>x.id===id); if(!a) return;
+  const advance=Math.round(a.ask.advance*mult);
+  if(S.cash<advance){ toast("Can't afford that advance","bad"); return; }
+  // acceptance chance
+  let accept=0.75 + (mult-1)*0.6; // generous = near-certain
+  if(a._hot) accept-=0.2; // contested
+  accept=U.clamp(accept,0.15,0.99);
+  // rival snipe chance for contested + lowball
+  const snipe = a._hot ? U.clamp(0.4 - (mult-1)*0.5, 0.05, 0.7) : 0;
+  closeModal();
+  if(U.chance(snipe) && mult<1.25){
+    // rival snipes
+    S.freeAgents=S.freeAgents.filter(x=>x.id!==id);
+    const r=U.pick(S.rivals);
+    log(`🏃 <b>${U.esc(r.name)}</b> swooped in and signed <b>${U.esc(a.name)}</b> out from under you.`);
+    toast(`${a.name} signed by a rival!`,"bad");
+    markDirty(); render(); return;
+  }
+  if(!U.chance(accept)){
+    a.ask.advance=Math.round(a.ask.advance*1.1); // they want more now
+    toast(`${a.name} declined — try a better offer`,"bad");
+    markDirty(); render(); return;
+  }
+  // success
+  S.cash-=advance;
+  a.contract={advance, royalty:a.ask.royalty, length:a.ask.length, weeksLeft:a.ask.length*CONFIG.weeksPerYear};
+  a.signedWeek=S.week;
+  delete a._hot; delete a.ask;
+  S.freeAgents=S.freeAgents.filter(x=>x.id!==id);
+  S.artists.push(a);
+  S.stats.signed++;
+  S.flags.firstSign=true;
+  log(`✍️ Signed <b>${U.esc(a.name)}</b> for ${U.money(advance)} (${a.contract.royalty}% royalty, ${a.contract.length}yr).`);
+  toast(`Signed ${a.name}!`,"good");
+  if(S.stats.signed===1){ celebrate("FIRST SIGNING",a.name,"Your roster begins. Now make a hit."); }
+  markDirty(); render();
+};
+
+/* ====================== SCREEN: LABEL ====================== */
+function screenLabel(){
+  const t=tier();
+  let html=`<div class="screen"><div class="scr-head"><div><h2>${U.esc(S.labelName)}</h2><div class="sub">${t.name}</div></div></div>`;
+
+  // tier progress
+  const next=CONFIG.tiers[S.tierIndex+1];
+  if(next){
+    const pct=U.clamp(S.prestige/next.pres*100,0,100);
+    html+=`<div class="card"><div class="row spread"><div class="tiny" style="font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--gold)">Tier Progress</div><div class="tiny muted">${Math.floor(S.prestige)}/${next.pres} prestige</div></div>
+    <div class="track" style="margin-top:8px;height:8px"><div class="fill" style="width:${pct}%;background:linear-gradient(90deg,var(--gold),var(--acc))"></div></div>
+    <div class="tiny muted" style="margin-top:8px">Next: <b>${next.name}</b> — ${next.perk}</div></div>`;
+  } else {
+    html+=`<div class="card goal-card"><div class="tiny hlgold" style="font-weight:800">👑 MAX TIER — Industry Titan</div><div class="tiny muted" style="margin-top:4px">You've reached the top. Now make history.</div></div>`;
+  }
+
+  // departments
+  html+=`<div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:14px 2px 8px">Departments</div>`;
+  const depts=[
+    {k:"studio",ico:"🎚️",name:"Recording Studio",eff:"+3% quality & lower decay per level"},
+    {k:"anr",ico:"🎯",name:"A&R Department",eff:"Better scouting, higher-rarity prospects",lockTier:1},
+    {k:"marketing",ico:"📣",name:"Marketing Team",eff:"+18% marketing effectiveness per level"},
+    {k:"pr",ico:"🛡️",name:"PR / Crisis Team",eff:"Better scandal & lawsuit outcomes",lockTier:2},
+    {k:"analytics",ico:"📈",name:"Data & Analytics",eff:"+4% streams, less luck variance",lockTier:3},
+  ];
+  depts.forEach(d=>{
+    const lvl=S.departments[d.k];
+    const locked=d.lockTier!=null && S.tierIndex<d.lockTier;
+    const cost=deptCost(d.k);
+    const maxed=lvl>=CONFIG.deptMax;
+    const dots=Array.from({length:CONFIG.deptMax},(_,i)=>`<i class="${i<lvl?'on':''}"></i>`).join("");
+    html+=`<div class="card"><div class="dept">
+      <div class="dico">${d.ico}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:800;font-size:14px">${d.name}</div>
+        <div class="tiny muted">${d.eff}</div>
+        <div class="lvl-dots">${dots}</div>
+      </div>
+    </div>
+    ${locked?`<div class="tiny" style="color:var(--warn);margin-top:8px;font-weight:700">🔒 Unlocks at ${CONFIG.tiers[d.lockTier].name}</div>`
+      : maxed?`<div class="tiny hlg" style="margin-top:8px;font-weight:700">✓ Fully upgraded</div>`
+      :`<button class="btn sm full" style="margin-top:8px" onclick="UI.upgradeDept('${d.k}')">Upgrade to Lv${lvl+1} · ${U.money(cost)}</button>`}
+    </div>`;
+  });
+
+  // label rankings
+  html+=`<div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:14px 2px 8px">Label Rankings (by prestige)</div>`;
+  const board=[{name:S.labelName, prestige:S.prestige, me:true, color:"#ff2d9b"},
+    ...S.rivals.map(r=>({name:r.name, prestige:r.prestige, color:r.color}))]
+    .sort((a,b)=>b.prestige-a.prestige);
+  board.forEach((l,i)=>{
+    html+=`<div class="chart-row ${l.me?'me':''}"><div class="pos ${i<3?'top':''}">${i+1}</div>
+      <div class="meta"><div class="t" style="color:${l.color}">${U.esc(l.name)}</div></div>
+      <div class="mv same" style="color:var(--gold)">${U.abbr(Math.floor(l.prestige))} ★</div></div>`;
+  });
+
+  // achievements
+  html+=`<div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:14px 2px 8px">Achievements (${Object.keys(S.achievements).length}/${ACHIEVEMENTS.length})</div>`;
+  html+=`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">`;
+  ACHIEVEMENTS.forEach(a=>{
+    const got=!!S.achievements[a.id];
+    html+=`<div class="ach ${got?'got':''}"><div class="ai">${a.ico}</div><div class="an">${a.name}</div></div>`;
+  });
+  html+=`</div></div>`;
+
+  // settings / save mgmt
+  html+=`<div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:14px 2px 8px">Label Settings</div>`;
+  html+=`<div class="card">
+    <button class="btn ghost full" style="margin-bottom:8px" onclick="UI.renameLabel()">✏️ Rename Label</button>
+    <div class="btn-row" style="margin-bottom:8px">
+      <button class="btn ghost sm" onclick="UI.exportSave()">📋 Export Save</button>
+      <button class="btn ghost sm" onclick="UI.importSave()">📥 Import Save</button>
+    </div>
+    <button class="btn ghost full" style="color:var(--bad)" onclick="UI.hardReset()">🗑️ Hard Reset</button>
+  </div>`;
+
+  html+=`<div class="center tiny dim" style="margin-top:14px">LABELCRAFT · saved locally · ${S.stats.releases} releases · ${U.abbr(S.stats.totalStreams)} total streams</div>`;
+  html+=`</div>`;
+  return html;
+}
+UI.upgradeDept=function(k){
+  const cost=deptCost(k);
+  if(S.cash<cost){ toast("Not enough cash","bad"); return; }
+  if(S.departments[k]>=CONFIG.deptMax){ return; }
+  S.cash-=cost; S.departments[k]++;
+  toast(`${k} upgraded to Lv${S.departments[k]}`,"good");
+  log(`🏢 Upgraded ${k} to Lv ${S.departments[k]} (${U.money(cost)}).`);
+  markDirty(); render();
+};
+UI.renameLabel=function(){
+  const n=prompt("Label name:",S.labelName);
+  if(n && n.trim()){ S.labelName=n.trim().slice(0,28); markDirty(); render(); }
+};
+UI.exportSave=function(){
+  save();
+  const data=localStorage.getItem(CONFIG.saveKey)||"";
+  const b64=btoa(unescape(encodeURIComponent(data)));
+  if(navigator.clipboard){ navigator.clipboard.writeText(b64).then(()=>toast("Save copied to clipboard!","good"),()=>fallbackCopy(b64)); }
+  else fallbackCopy(b64);
+};
+function fallbackCopy(text){
+  openModal(`<h3>Export Save</h3><p class="tiny muted">Copy this text to back up your game:</p>
+    <textarea rows="6" onclick="this.select()">${U.esc(text)}</textarea>
+    <button class="btn full" style="margin-top:8px" onclick="closeModal()">Done</button><div class="mclose" onclick="closeModal()">×</div>`);
+}
+UI.importSave=function(){
+  openModal(`<h3>Import Save</h3><p class="tiny muted">Paste an exported save string. This overwrites your current game.</p>
+    <textarea id="impBox" rows="6" placeholder="Paste here…"></textarea>
+    <button class="btn pri full" style="margin-top:8px" onclick="UI.doImport()">Import & Reload</button>
+    <div class="mclose" onclick="closeModal()">×</div>`);
+};
+UI.doImport=function(){
+  const v=U.el("#impBox").value.trim();
+  if(!v){ toast("Nothing to import","bad"); return; }
+  try{
+    const json=decodeURIComponent(escape(atob(v)));
+    const parsed=JSON.parse(json);
+    if(!parsed.artists) throw new Error("invalid");
+    localStorage.setItem(CONFIG.saveKey, json);
+    toast("Imported! Reloading…","good");
+    setTimeout(()=>location.reload(),700);
+  }catch(e){ toast("Invalid save string","bad"); }
+};
+UI.hardReset=function(){
+  if(!confirm("Hard reset? This permanently deletes your label and all progress.")) return;
+  if(!confirm("Are you absolutely sure? This cannot be undone.")) return;
+  localStorage.removeItem(CONFIG.saveKey);
+  location.reload();
+};
+
+/* ====================== SCREEN: EVENTS / NEWS ====================== */
+function screenEvents(){
+  let html=`<div class="screen"><div class="scr-head"><div><h2>News Desk</h2><div class="sub">Events, awards & label history</div></div></div>`;
+  if(S.pendingEvent){
+    html+=`<div class="card" style="border-color:var(--acc)"><div class="row spread"><div><div style="font-weight:800">${S.pendingEvent.icon} ${U.esc(S.pendingEvent.title)}</div><div class="tiny muted" style="margin-top:2px">A decision is waiting.</div></div>
+      <button class="btn pri sm" onclick="openEventModal(S.pendingEvent)">Resolve</button></div></div>`;
+  }
+  // awards summary
+  if(S.awards.history.length){
+    const last=S.awards.history[S.awards.history.length-1];
+    html+=`<div class="card goal-card"><div class="tiny" style="font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.5px">🏆 Last Awards (Y${last.year})</div>
+      <div class="tiny muted" style="margin-top:4px">${last.won?`<span class="hlgold">Won Song of the Year!</span> · `:''}${last.noms} nomination${last.noms!==1?'s':''}</div></div>`;
+  }
+  // log feed
+  html+=`<div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);margin:14px 2px 8px">Activity Feed</div>`;
+  html+=`<div class="card">`;
+  if(!S.log.length){ html+=`<div class="tiny muted center" style="padding:14px">Your label's story will appear here. Sign an artist to begin.</div>`; }
+  S.log.forEach(l=>{ html+=`<div class="log-line"><span class="lw">Wk${l.w}</span> · ${l.html}</div>`; });
+  html+=`</div></div>`;
+  return html;
+}
+
+/* ====================== EVENT MODAL ====================== */
+function openEventModal(ev){
+  if(!ev) return;
+  // reconstruct live choices: prefer in-session closures; if loaded from save, rebuild
+  let live=ev._live;
+  if(!live){
+    // rebuild from definition (after reload) — regenerate context deterministically is hard,
+    // so we rebuild a fresh instance of same def to get working closures.
+    const def=EVENTS.find(e=>e.id===ev.defId);
+    if(def){ try{ live=def.build(); ev._live=live; ev.body=live.body; ev.title=live.title; }catch(_){ } }
+  }
+  if(!live){ S.pendingEvent=null; return; }
+  const choices=live.choices.map((c,i)=>
+    `<button class="choice" onclick="UI.resolveEvent(${i})"><div class="ct">${U.esc(c.ct)}</div><div class="cd">${U.esc(c.cd)}</div></button>`
+  ).join("");
+  openModal(`
+    <div class="event-icon" style="background:${ev.bg||'var(--panel2)'}">${ev.icon}</div>
+    <h3>${U.esc(live.title||ev.title)}</h3>
+    <p class="muted" style="font-size:13px;line-height:1.5;margin:6px 0 14px">${U.esc(live.body||ev.body)}</p>
+    ${choices}
+  `);
+}
+UI.resolveEvent=function(i){
+  const ev=S.pendingEvent; if(!ev||!ev._live) { closeModal(); return; }
+  const choice=ev._live.choices[i];
+  let outcome="";
+  try{ outcome=choice.run()||""; }catch(e){ outcome="…"; }
+  S.pendingEvent=null;
+  log(`${ev.icon} <b>${U.esc(ev._live.title)}</b>: ${U.esc(outcome)}`);
+  checkAchievements(); checkTier();
+  openModal(`<div class="event-icon" style="background:${ev.bg}">${ev.icon}</div>
+    <h3>Outcome</h3><p class="muted" style="font-size:13.5px;line-height:1.55;margin:8px 0 16px">${U.esc(outcome)}</p>
+    <button class="btn pri full" onclick="closeModal()">Continue</button>`);
+  markDirty(); render();
+};
+
+/* ====================== MAIN RENDER ====================== */
+function render(){
+  renderHUD();
+  renderTabs();
+  const main=U.el("#main");
+  let html="";
+  switch(S.activeTab){
+    case "roster": html=screenRoster(); break;
+    case "studio": html=screenStudio(); break;
+    case "charts": html=screenCharts(); break;
+    case "scout": html=screenScout(); break;
+    case "label": html=screenLabel(); break;
+    case "events": html=screenEvents(); break;
+  }
+  main.innerHTML=html;
+  main.scrollTop=0;
+}
+
+/* ====================== MARK DIRTY / AUTOSAVE ====================== */
+function markDirty(){ DIRTY=true; }
+setInterval(()=>{ if(DIRTY && S) save(); }, CONFIG.autosaveMs);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden && S){ save(); } });
+window.addEventListener("beforeunload",()=>{ if(S) save(); });
+window.addEventListener("pagehide",()=>{ if(S) save(); });
+
+/* ====================== WAKE LOCK ====================== */
+let wakeLock=null;
+async function requestWake(){
+  try{ if("wakeLock" in navigator){ wakeLock=await navigator.wakeLock.request("screen"); } }catch(_){}
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) requestWake(); });
+
+/* ====================== ADVANCE BUTTON ====================== */
+U.el("#advanceBtn").addEventListener("click",advanceWeek);
+
+/* prevent double-tap zoom / accidental selection on controls */
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+let lastTouch=0;
+document.addEventListener("touchend",e=>{
+  const now=Date.now();
+  if(now-lastTouch<=320){ e.preventDefault(); }
+  lastTouch=now;
+},{passive:false});
+
+/* ====================== WELCOME / INIT ====================== */
+function showWelcome(){
+  openModal(`
+    <div class="center">
+      <div style="font-size:13px;font-weight:800;letter-spacing:3px;color:var(--acc);text-transform:uppercase">Welcome to</div>
+      <h3 style="font-size:30px;margin:6px 0 2px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent">LABELCRAFT</h3>
+      <div class="tiny muted">Music Label Tycoon</div>
+    </div>
+    <p class="muted" style="font-size:13px;line-height:1.6;margin:16px 0">
+    You're a brand-new <b>${tier().name}</b> with ${U.money(S.cash)} to your name. Build a roster of stars, drop hit records, climb the charts, and grow from a bedroom operation into an <b>Industry Titan</b>.</p>
+    <div class="card" style="background:var(--bg2)">
+      <div class="tiny" style="line-height:1.9">
+      <b>1.</b> <span class="hl">Scout</span> → sign your first artist<br>
+      <b>2.</b> <span class="hl">Studio</span> → produce & drop a single<br>
+      <b>3.</b> <span class="hl">Charts</span> → watch it climb the Top 100<br>
+      <b>4.</b> <span class="hl">Next Week ▸</span> → advance time, earn streams</div>
+    </div>
+    <div class="tiny muted" style="margin:12px 0">💡 Watch your <b>weekly burn</b> — rent and salaries are due every week. Going broke is real.</div>
+    <label class="tiny muted" style="display:block;margin-bottom:8px">Name your label:
+      <input type="text" id="welcomeName" maxlength="28" placeholder="${U.esc(DATA.genLabel())}" style="margin-top:6px"></label>
+    <button class="btn pri full" onclick="UI.startGame()">Start Your Label →</button>
+  `);
+}
+UI.startGame=function(){
+  const n=U.el("#welcomeName");
+  if(n && n.value.trim()) S.labelName=n.value.trim().slice(0,28);
+  else S.labelName=DATA.genLabel();
+  S.flags.seenWelcome=true;
+  S.activeTab="scout";
+  closeModal(); markDirty(); render();
+  toast("Welcome to "+S.labelName+"!","good");
+};
+
+function init(){
+  const loaded=load();
+  if(loaded){
+    S=loaded;
+    // migrate/guard missing fields
+    S.activeTab=S.activeTab||"roster";
+    S.log=S.log||[];
+    S.departments=Object.assign({studio:1,anr:0,marketing:0,pr:0,analytics:0},S.departments||{});
+    S.stats=Object.assign({totalStreams:0,totalRevenue:0,no1s:0,releases:0,signed:0,awardsWon:0},S.stats||{});
+    S.flags=S.flags||{};
+    S.achievements=S.achievements||{};
+    S.awards=S.awards||{history:[],lastYear:0};
+    if(!S.trends){ S.trends={}; DATA.genres.forEach(g=>S.trends[g]=1); }
+    // pending event loses its live closures across reload — rebuild lazily on open
+    if(S.pendingEvent) S.pendingEvent._live=null;
+    render();
+    // offline progress
+    const off=applyOffline();
+    if(off){
+      openModal(`<div class="center"><div class="event-icon" style="margin:0 auto 10px;background:rgba(61,220,132,.18)">🌙</div>
+        <h3>While you were away…</h3></div>
+        <p class="muted center" style="font-size:13px;line-height:1.6;margin:10px 0">
+        Your catalog kept streaming for <b>${off.hrs.toFixed(1)}h</b>${off.capped?' (capped)':''}.</p>
+        <div class="card" style="background:var(--bg2)">
+          <div class="kv"><span class="kk">Streams earned</span><span class="vv hl">${U.abbr(off.streams)}</span></div>
+          <div class="kv"><span class="kk">Revenue</span><span class="vv hlg">+${U.money(off.money)}</span></div>
+        </div>
+        <button class="btn pri full" style="margin-top:12px" onclick="closeModal()">Collect</button>`);
+    }
+  } else {
+    S=freshState();
+    render();
+    showWelcome();
+  }
+  requestWake();
+  save();
+}
+
+// expose a few things for inline handlers
+window.UI=UI; window.S=null;
+window.advanceWeek=advanceWeek; window.openEventModal=openEventModal;
+window.closeModal=closeModal; window.render=render;
+
+init();
+window.S=S; // for inline handlers referencing S
+
+</script>
+</body>
+</html>
